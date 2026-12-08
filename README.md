@@ -12,6 +12,9 @@ Reunir agenda, tarefas, estudos, resultados, revisões, oportunidades e acompanh
 - Não preencher automaticamente todos os horários livres.
 - Respeitar compromissos fixos, pausas e tempo de deslocamento.
 - A IA deve organizar atividades flexíveis, como o ISMART e a corrida na esteira, conforme as preferências registradas e a agenda atualizada.
+- Duolingo é uma atividade obrigatória diária e deve constar no planejamento.
+- Reservar 30 minutos em cada dia letivo para deveres, trabalhos, pesquisas e revisão escolar.
+- Recomendar plataformas e materiais de aprendizagem de acordo com nível e objetivos, sem sobrecarregar a rotina nem tratar o Duolingo como opcional.
 - Registrar resultados enviados pelo usuário (Duolingo, simulados, notas, leituras e atividades).
 - Recomendações devem ser relevantes, verificáveis e adequadas à idade.
 - Dados privados, autenticação e acesso seguro.
@@ -27,9 +30,15 @@ Reunir agenda, tarefas, estudos, resultados, revisões, oportunidades e acompanh
 | Sexta | 15:30–16:50 | Vôlei |
 | Sábado | 08:00–09:30 | Vôlei |
 | Segunda, quarta e sábado | 30 minutos, horário flexível | Corrida na esteira |
+| Todos os dias | Horário flexível | Duolingo |
+| Segunda a sexta | 30 minutos, horário flexível | Demandas da escola |
 | Domingo | — | Sem compromisso fixo registrado |
 
-A IA deve definir os horários exatos do ISMART e da corrida, respeitando as preferências registradas, os compromissos fixos, refeições, deslocamentos e descanso. A agenda deve permitir editar compromissos sem alterar os dados históricos automaticamente.
+A IA deve definir os horários exatos do ISMART e da corrida, respeitando as preferências registradas, os compromissos fixos, refeições, deslocamentos e descanso. Duolingo deve ser incluído todos os dias. O bloco escolar de 30 minutos é uma reserva mínima nos dias letivos; demandas maiores devem ser identificadas e planejadas com antecedência. A agenda deve permitir editar compromissos sem alterar os dados históricos automaticamente.
+
+## Recomendações de aprendizagem
+
+O sistema deve identificar necessidades e recomendar plataformas, cursos e materiais adequados ao nível e aos objetivos atuais. Cada recomendação deve explicar seu benefício e sugerir um uso realista. Evitar recomendar muitas plataformas ao mesmo tempo ou adicionar atividades sem espaço na agenda. Duolingo permanece obrigatório diariamente.
 
 ## Relatórios
 
