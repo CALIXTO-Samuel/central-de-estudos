@@ -11,6 +11,7 @@ Reunir agenda, tarefas, estudos, resultados, revisões, oportunidades e acompanh
 - Organização híbrida: autonomia para tarefas e ajustes cotidianos; aprovação para mudanças importantes, conflitos de agenda e alterações de prioridade.
 - Não preencher automaticamente todos os horários livres.
 - Respeitar compromissos fixos, pausas e tempo de deslocamento.
+- A IA deve organizar atividades flexíveis, como o ISMART e a corrida na esteira, conforme as preferências registradas e a agenda atualizada.
 - Registrar resultados enviados pelo usuário (Duolingo, simulados, notas, leituras e atividades).
 - Recomendações devem ser relevantes, verificáveis e adequadas à idade.
 - Dados privados, autenticação e acesso seguro.
@@ -20,14 +21,15 @@ Reunir agenda, tarefas, estudos, resultados, revisões, oportunidades e acompanh
 | Dia | Horário | Compromisso |
 |---|---:|---|
 | Segunda a sexta | 07:00–12:35 | Escola |
-| Segunda a sexta | 1 hora por dia | ISMART (horário a definir na agenda) |
+| Segunda a sexta | 1 hora por dia, depois do almoço | ISMART; segunda e quarta, após o CCAA |
 | Segunda e quarta | 12:35–16:00 | CCAA / Inglês |
 | Terça e quinta | 17:00–17:45 | Natação |
 | Sexta | 15:30–16:50 | Vôlei |
 | Sábado | 08:00–09:30 | Vôlei |
+| Segunda, quarta e sábado | 30 minutos, horário flexível | Corrida na esteira |
 | Domingo | — | Sem compromisso fixo registrado |
 
-Os horários de ISMART ainda não estão definidos. A agenda deve permitir editar compromissos sem alterar os dados históricos automaticamente.
+A IA deve definir os horários exatos do ISMART e da corrida, respeitando as preferências registradas, os compromissos fixos, refeições, deslocamentos e descanso. A agenda deve permitir editar compromissos sem alterar os dados históricos automaticamente.
 
 ## Relatórios
 
