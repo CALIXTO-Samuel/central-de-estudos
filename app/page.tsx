@@ -17,7 +17,7 @@ type Message = { role: "user"|"assistant"; content: string };
 type Data = { tasks: Task[]; subjects: Subject[]; opportunities: Opportunity[]; grades: Grade[]; logs: StudyLog[] };
 
 const KEY = "central-estudos-data-v1";
-const TODAY = () => new Date().toISOString().slice(0,10);
+const TODAY = () => { const d = new Date(); return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"); };
 const uid = () => typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()+Math.random());
 const blank: Data = { tasks: [], subjects: [], opportunities: [], grades: [], logs: [] };
 const initialOpportunities: Opportunity[] = [
