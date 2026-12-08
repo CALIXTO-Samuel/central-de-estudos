@@ -1,85 +1,69 @@
 # Central de Estudos
 
-Sistema pessoal de organização e acompanhamento acadêmico para o **9º ano**, com acesso por MacBook e iPhone. Usa o **material Bernoulli** como referência curricular principal e integra acompanhamento escolar, preparação para processos seletivos e oportunidades.
+Aplicação pessoal de organização acadêmica para o 9º ano, com o material Bernoulli como referência principal e trilhas de preparação para IFMG, CEFET-MG e COLTEC.
 
-## Objetivo
+## Funcionalidades desta versão
 
-Ajudar o aluno a compreender profundamente as matérias, melhorar o desempenho escolar, desenvolver hábitos consistentes e se preparar para provas e processos seletivos — especialmente IFMG (prioridade máxima), CEFET-MG e COLTEC. A tecnologia apoia os estudos; não substitui o esforço, as aulas, os professores ou a prática do aluno.
+- Painel inicial com indicadores derivados dos registros.
+- Agenda de tarefas com data, horário, categoria, prioridade e conclusão.
+- Cadastro de disciplinas, unidades, capítulos, páginas e observações Bernoulli.
+- Registro de sessões de estudo, duração e domínio percebido.
+- Trilhas informativas de IFMG, CEFET-MG e COLTEC.
+- Cadastro e acompanhamento de oportunidades, elegibilidade, status, prazo e fonte.
+- Registro de avaliações e média simples percentual (não equivale à média escolar oficial).
+- Relatório textual gerado a partir dos registros.
+- Tutor IA por rota de servidor Groq.
+- Backup JSON com exportação e importação.
+- Armazenamento local no navegador.
+- Interface responsiva e manifesto PWA inicial.
 
-## Princípios
+## Executar localmente
 
-- Organização híbrida: autonomia para tarefas e ajustes cotidianos; aprovação para mudanças importantes, conflitos de agenda e alterações de prioridade.
-- Não preencher automaticamente todos os horários livres.
-- Respeitar compromissos fixos, pausas e tempo de deslocamento.
-- Duolingo é uma atividade obrigatória diária e deve constar no planejamento.
-- Reservar 30 minutos em cada dia letivo para deveres, trabalhos, pesquisas e revisão escolar.
-- Usar Bernoulli como referência principal do 9º ano; registrar capítulos, páginas, tarefas, dúvidas e avaliações reais.
-- Ensinar para compreensão: explicações, prática, correção comentada, caderno de erros e revisão espaçada.
-- Acompanhar notas e médias apenas com dados e critérios fornecidos.
-- Recomendações e oportunidades devem ser relevantes, verificáveis e adequadas à idade.
-- Não prometer notas ou aprovação, nem inventar resultados, editais ou prazos.
-- Dados privados, autenticação e acesso seguro.
+Requisitos: Node.js 20.9+ e npm.
 
-## Rotina e compromissos
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
 
-| Dia | Horário | Compromisso |
-|---|---:|---|
-| Segunda a sexta | 07:00–12:35 | Escola |
-| Segunda a sexta | 1 hora por dia, depois do almoço | ISMART; segunda e quarta, após o CCAA |
-| Segunda e quarta | 12:35–16:00 | CCAA / Inglês |
-| Terça e quinta | 17:00–17:45 | Natação |
-| Sexta | 15:30–16:50 | Vôlei |
-| Sábado | 08:00–09:30 | Vôlei |
-| Segunda, quarta e sábado | 30 minutos, horário flexível | Corrida na esteira |
-| Todos os dias | Horário flexível | Duolingo |
-| Segunda a sexta | 30 minutos, horário flexível | Demandas da escola |
-| Domingo | — | Sem compromisso fixo registrado |
+Abra http://localhost:3000.
 
-A IA deve organizar horários flexíveis respeitando refeições, deslocamentos, descanso e compromissos fixos. O bloco escolar de 30 minutos é uma reserva mínima, ampliada quando a demanda real exigir.
+## Configurar a IA
 
-## Módulos principais
+No arquivo local `.env.local`:
 
-- **Início:** agenda do dia, prioridades, lembretes e progresso.
-- **Agenda:** calendário, tarefas, prazos e rotina recorrente.
-- **9º ano / Bernoulli:** conteúdos por disciplina, capítulos, dúvidas, exercícios, provas e domínio.
-- **Centro de estudos:** tutor, flashcards, revisão espaçada, caderno de erros, mapas conceituais e simulados.
-- **Vestibulinhos:** trilhas separadas para IFMG, CEFET-MG e COLTEC.
-- **Oportunidades:** curadoria de oportunidades ISMART, olimpíadas, programas, debates, inglês e voluntariado, com requisitos e fontes verificadas.
-- **Inglês:** Duolingo obrigatório e recursos complementares.
-- **Notas e desempenho:** resultados, médias conforme critérios reais e evolução.
-- **Assistente IA:** conversa contextual, planejamento, análise de materiais e recomendações.
-- **Relatórios:** fechamento diário e acompanhamento semanal.
+```env
+GROQ_API_KEY=sua_chave
+GROQ_MODEL=llama-3.3-70b-versatile
+```
 
-## Oportunidades prioritárias
+A chave fica somente no servidor. Nunca a envie ao GitHub, ao navegador ou ao chat. A criação e o uso de uma conta de provedor devem respeitar os termos de idade; um responsável deve administrar a conta quando necessário.
 
-A curadoria inicial é baseada no Cardápio de Oportunidades ISMART 2026. Inclui IFMG, CEFET-MG, COLTEC, Bolsa Talento/Melhores Oportunidades, OBMEP, OBI, ONHB, OBG, Behring Academy, Liga Jovem Sebrae e simulações/Modelos ONU. Oportunidades complementares incluem OBA/OBAFOG, OBL, Olimpíada de Literatura, OBMF e Olimpíada Titãs da Matemática. Be My Eyes fica apenas como conteúdo para conhecer até que a idade mínima oficial permita participação. LALA Bootcamp está excluído. Detalhes, critérios e prazos precisam ser confirmados nos canais oficiais.
+## Dados e privacidade
 
-## Relatórios
+Esta versão armazena os registros no navegador por meio de localStorage:
+- não há sincronização entre dispositivos;
+- os dados podem ser perdidos se o armazenamento do navegador for apagado;
+- use a exportação JSON para backups;
+- não use ainda como repositório definitivo de documentos ou dados pessoais sensíveis.
 
-### Diário
-- Compromissos, preparação e tarefas.
-- Conteúdos Bernoulli estudados e revisões.
-- Atividades concluídas, adiadas e pendentes.
-- Resultados enviados e próxima ação.
+## Supabase — preparação
 
-### Semanal
-- Evolução por disciplina e habilidade.
-- Exercícios, simulados e erros recorrentes.
-- Notas e resultados registrados.
-- Oportunidades e prazos próximos.
-- Sugestões realistas para a semana seguinte.
+O esquema inicial está em `supabase/schema.sql`, com políticas Row Level Security por usuário. Para ativar autenticação e sincronização, ainda será necessário criar um projeto Supabase, executar o SQL, configurar as variáveis e implementar a camada de autenticação/sincronização. Nunca exponha a chave service-role.
 
-## Implementação planejada
+## Segurança
 
-1. Fundação, interface, autenticação e dados.
-2. Agenda, tarefas e rotina.
-3. Acompanhamento do 9º ano e material Bernoulli.
-4. Centro de estudos, exercícios, revisões e simulados.
-5. Aba de oportunidades e acompanhamento de editais.
-6. Notas, relatórios e indicadores.
-7. Assistente IA e recomendações.
-8. Notificações, sincronização e testes em MacBook/iPhone.
+- `.env.local` está excluído pelo `.gitignore`.
+- Segredos nunca devem usar prefixo `NEXT_PUBLIC_`.
+- A rota `POST /api/assistant` chama a Groq pelo servidor.
+- Autenticação e sincronização Supabase ainda não estão ativadas.
+- O repositório contém código e documentação, não deve conter notas ou dados pessoais reais.
 
-## Stack prevista
+## Rotina
 
-Next.js, TypeScript, React, Tailwind CSS, Supabase/PostgreSQL e PWA. A IA será integrada no servidor por uma camada independente de provedor, inicialmente avaliando Groq e modelos compatíveis. Chaves secretas nunca ficam no navegador.
+A rotina conhecida está registrada na documentação e na interface. Horários flexíveis do ISMART e da corrida devem respeitar refeições, deslocamentos e descanso. O calendário automático completo ainda depende de implementação e validação dos tempos reais de deslocamento.
+
+## Limitações conhecidas
+
+Esta é uma versão funcional local, não uma implantação em produção. Ainda faltam autenticação, sincronização Supabase, notificações, processamento de arquivos/fotos/PDFs, revisão espaçada automatizada, importação de calendário, relatórios semanais agendados, testes automatizados e validação do build em ambiente de execução.
