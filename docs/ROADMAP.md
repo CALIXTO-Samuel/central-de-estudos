@@ -12,7 +12,7 @@
 ## Fase 2 — Organização
 - [ ] Calendário semanal e mensal.
 - [ ] Compromissos recorrentes.
-- [ ] Tarefas, prioridades e prazos.
+- [x] Tarefas, prioridades e prazos.
 - [ ] Bloco-base de 30 minutos para demandas escolares em dias letivos.
 - [ ] Duolingo obrigatório todos os dias, com registro de conclusão e progresso.
 - [ ] Registro de locais, materiais e preparação.
@@ -37,8 +37,8 @@
 - [ ] Comparação de resultados e evolução.
 
 ## Fase 5 — Aba Oportunidades
-- [ ] Criar aba própria com filtros e prioridades.
-- [ ] Cadastrar curadoria inicial do Cardápio ISMART 2026.
+- [x] Criar aba própria com cadastro, status e fontes.
+- [x] Cadastrar curadoria inicial de oportunidades prioritárias; validar dados e editais vigentes.
 - [ ] Acompanhar IFMG, CEFET-MG, COLTEC e Bolsa Talento/Melhores Oportunidades.
 - [ ] Acompanhar OBMEP, OBI, ONHB, OBG e olimpíadas complementares.
 - [ ] Acompanhar Behring Academy, Liga Jovem Sebrae e Modelos ONU.
@@ -48,14 +48,14 @@
 - [ ] Excluir LALA Bootcamp; manter Be My Eyes apenas como informação até elegibilidade etária.
 
 ## Fase 6 — Relatórios e recomendações
-- [ ] Relatório diário.
+- [x] Gerar relatório textual a partir dos dados registrados.\n- [ ] Relatório diário automático.
 - [ ] Relatório semanal.
 - [ ] Histórico de relatórios.
 - [ ] Recomendar plataformas e materiais conforme nível, objetivos e dificuldades.
 - [ ] Acompanhar inglês com Duolingo obrigatório e recursos complementares selecionados.
 
 ## Fase 7 — Assistente de IA
-- [ ] Chat contextual.
+- [x] Criar interface de tutor com histórico de conversa na sessão.
 - [x] Criar rota inicial de IA no servidor com Groq, sem expor a chave no frontend.
 - [ ] Evoluir a integração para uma camada independente de provedor e configurar limites, autenticação e tratamento de erros.
 - [ ] Transformar mensagens e materiais enviados em registros e tarefas.
@@ -65,7 +65,7 @@
 - [ ] Proteger chaves e dados; nunca expor credenciais no frontend.
 
 ## Fase 8 — Sincronização e qualidade
-- [ ] Sincronização MacBook/iPhone.
+- [ ] Sincronização MacBook/iPhone (depende de projeto Supabase e autenticação).
 - [ ] PWA instalável.
 - [ ] Notificações push com permissão explícita e serviço no servidor.
 - [ ] Testes de acessibilidade, privacidade, segurança e responsividade.
