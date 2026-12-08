@@ -12,15 +12,18 @@
 - [ ] Calendário semanal e mensal.
 - [ ] Compromissos recorrentes.
 - [ ] Tarefas, prioridades e prazos.
+- [ ] Bloco-base de 30 minutos para demandas escolares em dias letivos.
+- [ ] Duolingo obrigatório todos os dias, com registro de conclusão e progresso.
 - [ ] Registro de locais, materiais e preparação.
 - [ ] Proteção contra conflitos de horário.
-- [ ] Planejador de atividades flexíveis que escolha horários conforme a rotina, incluindo as sessões de esteira.
+- [ ] Planejador de atividades flexíveis que escolha horários conforme a rotina, incluindo as sessões de esteira e Duolingo.
 
 ## Fase 3 — Acompanhamento
 - [ ] Registro manual de resultados e atividades.
 - [ ] Entrada de texto e imagens/arquivos.
 - [ ] Histórico por matéria, plataforma e objetivo.
 - [ ] Painel de evolução.
+- [ ] Catálogo de plataformas e materiais recomendados conforme nível, objetivos e dificuldades.
 
 ## Fase 4 — Relatórios
 - [ ] Relatório diário.
@@ -39,7 +42,7 @@
 - [ ] Chat contextual.
 - [ ] Transformar mensagens em registros e tarefas.
 - [ ] Analisar resultados e simulados.
-- [ ] Recomendar materiais e oportunidades verificadas.
+- [ ] Recomendar materiais, plataformas e oportunidades verificadas.
 - [ ] Replanejamento cotidiano com autonomia limitada.
 - [ ] Pedir aprovação para decisões importantes.
 
