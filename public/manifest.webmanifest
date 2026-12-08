@@ -1,0 +1,11 @@
+{
+  "name": "Central de Estudos",
+  "short_name": "Estudos",
+  "description": "Organização acadêmica e acompanhamento de aprendizagem.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f8f5",
+  "theme_color": "#1f6a4a",
+  "icons": []
+}
