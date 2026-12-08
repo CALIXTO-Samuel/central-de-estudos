@@ -7,6 +7,7 @@
 - [x] Registrar corrida recorrente flexível (30 min, segunda, quarta e sábado).
 - [ ] Criar aplicação Next.js + TypeScript.
 - [ ] Definir identidade visual e layout responsivo.
+- [ ] Autenticação, banco e estrutura de dados.
 
 ## Fase 2 — Organização
 - [ ] Calendário semanal e mensal.
@@ -16,38 +17,54 @@
 - [ ] Duolingo obrigatório todos os dias, com registro de conclusão e progresso.
 - [ ] Registro de locais, materiais e preparação.
 - [ ] Proteção contra conflitos de horário.
-- [ ] Planejador de atividades flexíveis que escolha horários conforme a rotina, incluindo as sessões de esteira e Duolingo.
+- [ ] Planejador de atividades flexíveis que escolha horários conforme a rotina.
 
-## Fase 3 — Acompanhamento
-- [ ] Registro manual de resultados e atividades.
-- [ ] Entrada de texto e imagens/arquivos.
-- [ ] Histórico por matéria, plataforma e objetivo.
-- [ ] Painel de evolução.
-- [ ] Catálogo de plataformas e materiais recomendados conforme nível, objetivos e dificuldades.
+## Fase 3 — 9º ano e Bernoulli
+- [ ] Configurar o sistema para o 9º ano.
+- [ ] Criar cadastro de disciplinas, unidades, capítulos e páginas do material Bernoulli.
+- [ ] Registrar tarefas, dúvidas, provas e conteúdos cobrados.
+- [ ] Criar tutor que explique conteúdos e verifique compreensão.
+- [ ] Criar banco de exercícios e correção comentada.
+- [ ] Criar caderno de erros e revisão espaçada.
+- [ ] Criar acompanhamento de domínio por habilidade e disciplina.
+- [ ] Registrar notas e calcular médias somente com critérios reais.
 
-## Fase 4 — Relatórios
+## Fase 4 — Centro de estudos e vestibulinhos
+- [ ] Flashcards e mapas conceituais.
+- [ ] Simulados por matéria, assunto e instituição.
+- [ ] Trilhas de preparação separadas para IFMG, CEFET-MG e COLTEC.
+- [ ] Análise de provas anteriores e editais oficiais.
+- [ ] Comparação de resultados e evolução.
+
+## Fase 5 — Aba Oportunidades
+- [ ] Criar aba própria com filtros e prioridades.
+- [ ] Cadastrar curadoria inicial do Cardápio ISMART 2026.
+- [ ] Acompanhar IFMG, CEFET-MG, COLTEC e Bolsa Talento/Melhores Oportunidades.
+- [ ] Acompanhar OBMEP, OBI, ONHB, OBG e olimpíadas complementares.
+- [ ] Acompanhar Behring Academy, Liga Jovem Sebrae e Modelos ONU.
+- [ ] Registrar simulação/debate de maio de 2027.
+- [ ] Validar idade, série, inscrição, prazos e custos em fontes oficiais.
+- [ ] Alertas de oportunidades e checklist de inscrição, sem enviar inscrição automaticamente.
+- [ ] Excluir LALA Bootcamp; manter Be My Eyes apenas como informação até elegibilidade etária.
+
+## Fase 6 — Relatórios e recomendações
 - [ ] Relatório diário.
 - [ ] Relatório semanal.
 - [ ] Histórico de relatórios.
-- [ ] Exportação/compartilhamento pelo usuário.
+- [ ] Recomendar plataformas e materiais conforme nível, objetivos e dificuldades.
+- [ ] Acompanhar inglês com Duolingo obrigatório e recursos complementares selecionados.
 
-## Fase 5 — Notificações
-- [ ] Preferências de horário e dias.
-- [ ] Lembretes de compromissos e tarefas.
-- [ ] Notificação diária com o plano.
-- [ ] Notificação de fechamento e relatório semanal.
-- [ ] Serviço de envio no servidor e fluxo de permissão.
-
-## Fase 6 — Assistente
+## Fase 7 — Assistente de IA
 - [ ] Chat contextual.
-- [ ] Transformar mensagens em registros e tarefas.
-- [ ] Analisar resultados e simulados.
-- [ ] Recomendar materiais, plataformas e oportunidades verificadas.
-- [ ] Replanejamento cotidiano com autonomia limitada.
+- [ ] Integração de IA no servidor por camada independente de provedor (avaliar Groq e modelos).
+- [ ] Transformar mensagens e materiais enviados em registros e tarefas.
+- [ ] Analisar resultados, simulados e erros.
+- [ ] Planejamento e replanejamento com autonomia limitada.
 - [ ] Pedir aprovação para decisões importantes.
+- [ ] Proteger chaves e dados; nunca expor credenciais no frontend.
 
-## Fase 7 — Sincronização e qualidade
-- [ ] Autenticação e banco Supabase.
+## Fase 8 — Sincronização e qualidade
 - [ ] Sincronização MacBook/iPhone.
 - [ ] PWA instalável.
-- [ ] Testes de acessibilidade, privacidade e responsividade.
+- [ ] Notificações push com permissão explícita e serviço no servidor.
+- [ ] Testes de acessibilidade, privacidade, segurança e responsividade.
