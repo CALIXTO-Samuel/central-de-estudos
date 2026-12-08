@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Central de Estudos",
   description: "Organização acadêmica, acompanhamento e aprendizagem.",
   applicationName: "Central de Estudos",
+  manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Estudos" }
 };
 
