@@ -5,9 +5,9 @@
 - [x] Registrar rotina fixa conhecida.
 - [x] Definir requisitos dos relatórios.
 - [x] Registrar corrida recorrente flexível (30 min, segunda, quarta e sábado).
-- [ ] Criar aplicação Next.js + TypeScript.
-- [ ] Definir identidade visual e layout responsivo.
-- [ ] Autenticação, banco e estrutura de dados.
+- [x] Criar a base da aplicação Next.js + TypeScript.
+- [x] Criar identidade visual inicial e painel responsivo (refinamentos pendentes).
+- [ ] Autenticação, banco e estrutura de dados (próxima parte da fundação).
 
 ## Fase 2 — Organização
 - [ ] Calendário semanal e mensal.
@@ -56,7 +56,8 @@
 
 ## Fase 7 — Assistente de IA
 - [ ] Chat contextual.
-- [ ] Integração de IA no servidor por camada independente de provedor (avaliar Groq e modelos).
+- [x] Criar rota inicial de IA no servidor com Groq, sem expor a chave no frontend.
+- [ ] Evoluir a integração para uma camada independente de provedor e configurar limites, autenticação e tratamento de erros.
 - [ ] Transformar mensagens e materiais enviados em registros e tarefas.
 - [ ] Analisar resultados, simulados e erros.
 - [ ] Planejamento e replanejamento com autonomia limitada.
