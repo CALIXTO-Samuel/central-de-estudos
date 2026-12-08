@@ -4,6 +4,7 @@
 - [x] Criar repositório e documentar objetivo.
 - [x] Registrar rotina fixa conhecida.
 - [x] Definir requisitos dos relatórios.
+- [x] Registrar corrida recorrente flexível (30 min, segunda, quarta e sábado).
 - [ ] Criar aplicação Next.js + TypeScript.
 - [ ] Definir identidade visual e layout responsivo.
 
@@ -13,6 +14,7 @@
 - [ ] Tarefas, prioridades e prazos.
 - [ ] Registro de locais, materiais e preparação.
 - [ ] Proteção contra conflitos de horário.
+- [ ] Planejador de atividades flexíveis que escolha horários conforme a rotina, incluindo as sessões de esteira.
 
 ## Fase 3 — Acompanhamento
 - [ ] Registro manual de resultados e atividades.
