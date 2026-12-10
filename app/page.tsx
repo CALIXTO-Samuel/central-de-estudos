@@ -509,7 +509,6 @@ function DailyPlannerBook() {
   function statusFor(item: string) {
     if (checks[date + "|" + item]) return "Feita";
     const now = new Date(clock);
-    const selected = new Date(date + "T12:00:00");
     const isPastDay = date < today();
     const range = item.match(/(\d{2}):(\d{2})[–-](\d{2}):(\d{2})/);
     if (range) {
