@@ -1,37 +1,48 @@
-# Estado da implementação
+# Status de implementação — Central de Estudos
 
-Última revisão: 8 de dezembro de 2026.
+Última atualização: 10 de dezembro de 2026.
 
-## Já implementado no repositório
+## Arquitetura atual
 
-- Aplicação Next.js, TypeScript e Tailwind.
-- Painel responsivo com navegação entre módulos.
-- Tarefas: cadastro, data, horário, categoria, prioridade, conclusão e exclusão.
-- Conteúdos Bernoulli: cadastro de disciplina, unidade, capítulo, páginas e observações.
-- Centro de estudos: sessões, duração, assunto e domínio percebido.
-- Trilhas informativas IFMG, CEFET-MG e COLTEC.
-- Oportunidades: curadoria inicial, fonte, prazo, elegibilidade e status.
-- Notas: registro de avaliações e cálculo de média simples percentual.
-- Relatório textual montado com os dados registrados.
-- Tutor IA: interface de conversa e rota de servidor para Groq.
-- Backup local em JSON: exportar e importar.
-- Esquema SQL Supabase com Row Level Security.
-- Manifesto PWA e ícone vetorial.
-- Documentação de configuração, segurança e execução local.
+- Site estático com Next.js, React, TypeScript e Tailwind CSS.
+- Publicação preparada para GitHub Pages por GitHub Actions.
+- Base path configurado para `/central-de-estudos`.
+- Dados armazenados no navegador por localStorage.
+- Backup JSON com exportação e importação.
+- Sem Supabase, banco remoto, autenticação ou servidor.
+- Tutor IA sinalizado como integração futura; nenhuma chave de API é exposta no site.
 
-## Ainda depende de configuração ou desenvolvimento
+## Funcionalidades presentes
 
-1. Criar projeto Supabase, executar o SQL e implementar autenticação e sincronização real.
-2. Configurar a chave Groq em ambiente local protegido e testar a integração.
-3. Implementar calendário semanal/mensal, eventos recorrentes e planejador de horários flexíveis.
-4. Implementar revisões espaçadas, flashcards, exercícios, simulados e caderno de erros.
-5. Importar e processar fotos/PDFs com cuidado com direitos autorais e privacidade.
-6. Construir relatórios automáticos diários e semanais.
-7. Implementar notificações com consentimento.
-8. Criar testes automatizados e executar build de produção em ambiente local/CI.
-9. Revisar acessibilidade, segurança, limites de uso da IA e comportamento em iPhone.
-10. Conferir oportunidades e editais em fontes oficiais a cada edição.
+- Painel inicial com indicadores.
+- Agenda de tarefas com data, horário, categoria, prioridade e conclusão.
+- Cadastro de conteúdos do 9º ano com referência ao Bernoulli.
+- Registro de sessões de estudo, duração e domínio percebido.
+- Trilhas IFMG, CEFET-MG e COLTEC.
+- Oportunidades e olimpíadas com elegibilidade, prioridade, fonte e status.
+- Registro de avaliações e média simples percentual.
+- Relatório textual.
+- Rotina conhecida como referência.
+- Backup e restauração de dados.
 
-## Aviso de uso
+## Limitações
 
-A versão atual é um aplicativo local funcional em desenvolvimento, não um serviço de produção. Os dados ficam no navegador. Não há autenticação nem sincronização entre dispositivos. Não inserir dados sensíveis até que essas proteções estejam implementadas e testadas.
+- O endereço do GitHub Pages é público; não existe login nesta versão.
+- Os registros ficam no navegador e não são sincronizados entre dispositivos.
+- Qualquer pessoa que utilize o mesmo perfil do navegador no mesmo Mac poderá ver os registros locais.
+- Não inserir senhas, documentos ou dados sensíveis.
+- O tutor IA ainda não está conectado.
+- Não há upload e leitura de PDFs/fotos, flashcards, revisão espaçada automática, notificações ou planejador automático de horários.
+- Datas e regras de oportunidades devem ser confirmadas em fontes oficiais.
+
+## Publicação
+
+1. Em GitHub → Settings → Pages, selecionar **GitHub Actions** como fonte.
+2. O workflow `.github/workflows/deploy.yml` instala dependências, executa `npm run build` com `GITHUB_PAGES=true`, gera `out/` e publica o artefato.
+3. Conferir a execução na aba Actions.
+
+Endereço esperado: https://calixto-samuel.github.io/central-de-estudos/
+
+## Testes
+
+O build estático foi validado pelo GitHub Actions na revisão anterior à atualização do patch do Next.js. A revisão mais recente ainda precisa concluir a execução de build e deploy antes de ser considerada validada.
