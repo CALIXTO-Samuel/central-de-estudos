@@ -33,7 +33,7 @@ export default function TutorChat() {
     }
     setSending(true);
     try {
-      const response = await fetch(endpoint.replace(/\\/$/, "") + "/api/assistant", {
+      const response = await fetch((endpoint.endsWith("/") ? endpoint.slice(0, -1) : endpoint) + "/api/assistant", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: [...messages, userMessage].slice(-20).map(({ role, text }) => ({ role, content: text })) })
       });
