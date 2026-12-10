@@ -132,6 +132,12 @@ export default function Home() {
   }, [data, ready]);
 
   useEffect(() => {
+    const refreshNotes = () => setStickyNotes(safeReadStorage(NOTES_KEY, []));
+    window.addEventListener("ce-ai-sticky-note", refreshNotes);
+    return () => window.removeEventListener("ce-ai-sticky-note", refreshNotes);
+  }, []);
+
+  useEffect(() => {
     if (!ready) return;
     localStorage.setItem(NOTES_KEY, JSON.stringify(stickyNotes));
     localStorage.setItem(THEME_KEY, theme);
@@ -514,6 +520,10 @@ function DailyPlannerBook() {
     setChecks(current => ({ ...current, [date + "|" + item]: checked }));
     recordObservation(checked ? "marcou como feita" : "reabriu / desmarcou", item);
   }
+  function removeCustom(item: string) {
+    setCustomItems(current => ({ ...current, [date]: (current[date] || []).filter(value => value !== item) }));
+    recordObservation("removeu da agenda", item);
+  }
   return <section className="overflow-hidden rounded-2xl border border-slate-200 bg-[#f4efe5] shadow-sm dark:border-slate-700 dark:bg-slate-900">
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-900/10 bg-[#e8ddc9] px-5 py-4 dark:bg-slate-800">
       <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-900/60 dark:text-amber-200/70">Planner pessoal</p><h2 className="text-xl font-semibold text-slate-800 dark:text-white">Agenda diária</h2><p className="text-xs text-slate-600 dark:text-slate-300">{isTravel ? "Viagem · somente Duolingo" : "Férias · Duolingo diário; natação e corrida mantidas."}</p></div>
@@ -525,7 +535,8 @@ function DailyPlannerBook() {
         <div className="space-y-2">{items.map((item,index) => {
           const status = statusFor(item);
           const completed = !!checks[date + "|" + item];
-          return <label key={date + item + index} className="flex cursor-pointer items-center gap-3 rounded-xl border border-amber-900/10 bg-white/65 p-3 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"><input type="checkbox" checked={completed} onChange={e => toggle(item, e.target.checked)}/><span className={completed ? "text-slate-400 line-through" : ""}>{item}</span><span className={"ml-auto whitespace-nowrap text-[10px] " + (status === "Não feita" ? "font-semibold text-rose-600" : status === "Feita" ? "text-emerald-700" : "text-slate-400")}>{status}</span></label>;
+          const isCustom = (customItems[date] || []).includes(item);
+          return <div key={date + item + index} className="flex items-center gap-2 rounded-xl border border-amber-900/10 bg-white/65 p-3 dark:border-slate-700 dark:bg-slate-800"><label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-sm text-slate-800 dark:text-slate-100"><input type="checkbox" checked={completed} onChange={e => toggle(item, e.target.checked)}/><span className={completed ? "text-slate-400 line-through" : ""}>{item}</span><span className={"ml-auto whitespace-nowrap text-[10px] " + (status === "Não feita" ? "font-semibold text-rose-600" : status === "Feita" ? "text-emerald-700" : "text-slate-400")}>{status}</span></label>{isCustom && <button type="button" onClick={() => removeCustom(item)} className="text-xs text-rose-600">Remover</button>}</div>;
         })}</div>
         {!isTravel && <form onSubmit={add} className="mt-4 flex gap-2"><input value={custom} onChange={e => setCustom(e.target.value)} placeholder="Adicionar compromisso ou atividade..." className="min-w-0 flex-1 rounded-xl border border-amber-900/15 bg-white/80 px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-white"/><button className="rounded-xl bg-emerald-800 px-3 py-2 text-sm font-semibold text-white">Adicionar</button></form>}
         {isTravel && <p className="mt-4 text-xs text-slate-500">Durante a viagem, as outras atividades ficam ocultas e voltam a aparecer depois do dia 27.</p>}
