@@ -133,12 +133,14 @@ export default function Home() {
       setData(parsed);setNotice("Backup importado."); 
     } catch { setNotice("Arquivo inválido. Nenhum dado foi alterado."); }
   }
-  async function sendMessage(e:FormEvent) {
+  function sendMessage(e:FormEvent) {
     e.preventDefault();
-    const text=prompt.trim();
-    if(!text||sending)return;
-    const next=[...chat,{role:"user" as const,content:text}];
-    setChat([...next,{role:"assistant",content:"O site publicado no GitHub Pages é estático e não possui um servidor para executar a Groq com segurança. Por isso, o tutor IA ainda não está conectado nesta versão. Seus dados e sua chave permanecem protegidos; a integração será adicionada futuramente por um serviço seguro."}]);
+    const userText=prompt.trim();
+    if(!userText)return;
+    setChat(current=>current.concat(
+      {role:"user",content:userText},
+      {role:"assistant",content:"O site publicado no GitHub Pages é estático e não possui um servidor para executar a Groq com segurança. Por isso, o tutor IA ainda não está conectado nesta versão. A integração será adicionada futuramente por um serviço seguro."}
+    ));
     setPrompt("");
   }
   function makeReport() {
