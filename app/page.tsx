@@ -7,9 +7,13 @@ type Subject = { id: string; name: string; unit: string; chapter: string; pages:
 type Opportunity = { id: string; name: string; type: string; priority: string; status: string; deadline: string; eligibility: string; source: string; notes: string };
 type Grade = { id: string; subject: string; assessment: string; score: number; max: number; date: string };
 type StudyLog = { id: string; subject: string; topic: string; minutes: number; confidence: number; date: string };
+type StickyNote = { id: string; text: string; color: string; updatedAt: string };
 type AppData = { tasks: Task[]; subjects: Subject[]; opportunities: Opportunity[]; grades: Grade[]; logs: StudyLog[] };
 
 const STORAGE_KEY = "central-estudos-data-v1";
+const NOTES_KEY = "central-estudos-notes-v1";
+const THEME_KEY = "central-estudos-theme-v1";
+const noteColors = [{ name: "Amarelo", value: "yellow" }, { name: "Azul", value: "blue" }, { name: "Rosa", value: "pink" }, { name: "Verde", value: "green" }, { name: "Lilás", value: "purple" }];
 const today = () => {
   const date = new Date();
   return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
@@ -64,6 +68,10 @@ export default function Home() {
   const [logMinutes, setLogMinutes] = useState("30");
   const [logConfidence, setLogConfidence] = useState("3");
   const [search, setSearch] = useState("");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [stickyNotes, setStickyNotes] = useState<StickyNote[]>([]);
+  const [newStickyText, setNewStickyText] = useState("");
+  const [newStickyColor, setNewStickyColor] = useState("yellow");
 
   useEffect(() => {
     try {
@@ -83,12 +91,26 @@ export default function Home() {
     } catch {
       setData({ ...emptyData, opportunities: defaultOpportunities });
     }
+    try {
+      const savedNotes = localStorage.getItem(NOTES_KEY);
+      if (savedNotes) setStickyNotes(JSON.parse(savedNotes) as StickyNote[]);
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "dark" || savedTheme === "light") setTheme(savedTheme);
+    } catch { /* mantém os padrões locais */ }
     setReady(true);
   }, []);
 
   useEffect(() => {
     if (ready) localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }, [data, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    localStorage.setItem(NOTES_KEY, JSON.stringify(stickyNotes));
+    localStorage.setItem(THEME_KEY, theme);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    document.documentElement.style.colorScheme = theme;
+  }, [stickyNotes, theme, ready]);
 
   useEffect(() => {
     if (!notice) return;
@@ -195,6 +217,18 @@ export default function Home() {
     setReport(lines.join("\n"));
   }
 
+  function addStickyNote(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!newStickyText.trim()) return;
+    setStickyNotes(current => [{ id: makeId(), text: newStickyText.trim(), color: newStickyColor, updatedAt: new Date().toISOString() }, ...current]);
+    setNewStickyText("");
+    setNotice("Lembrete adicionado ao mural.");
+  }
+
+  function updateStickyNote(id: string, text: string) {
+    setStickyNotes(current => current.map(note => note.id === id ? { ...note, text, updatedAt: new Date().toISOString() } : note));
+  }
+
   function changeOpportunity(id: string, status: string) {
     setData(current => ({ ...current, opportunities: current.opportunities.map(item => item.id === id ? { ...item, status } : item) }));
   }
@@ -233,6 +267,11 @@ export default function Home() {
               {[["Tarefas concluídas", completedTasks + "/" + data.tasks.length], ["Tarefas de hoje", String(todayTasks.length)], ["Tempo estudado", Math.floor(minutesStudied / 60) + "h " + minutesStudied % 60 + "min"], ["Média simples", average === null ? "—" : average + "%"]].map(item => <div className={panel} key={item[0]}><p className="text-xs text-slate-500">{item[0]}</p><p className="mt-2 text-2xl font-semibold text-slate-900">{item[1]}</p></div>)}
             </div>
             <section className={panel}><h2 className="font-semibold">Próximas tarefas</h2>{upcoming.length ? <div className="mt-3 space-y-2">{upcoming.map(item => <div key={item.id} className="flex flex-wrap justify-between gap-2 rounded-xl bg-slate-50 p-3 text-sm"><span>{item.title}</span><span className="text-xs text-slate-500">{dateLabel(item.date)} {item.time}</span></div>)}</div> : <p className="mt-3 text-sm text-slate-500">Nenhuma tarefa futura registrada.</p>}</section>
+            <section className={panel}>
+              <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">Mural de post-its</h2><p className="mt-1 text-xs text-slate-500">Anote ideias, dúvidas e lembretes rápidos. Clique no texto para editar.</p></div><span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">{stickyNotes.length} {stickyNotes.length === 1 ? "nota" : "notas"}</span></div>
+              <form onSubmit={addStickyNote} className="mt-4 grid gap-2 sm:grid-cols-[1fr_150px_auto]"><input className={input} placeholder="Escreva um lembrete..." value={newStickyText} onChange={event => setNewStickyText(event.target.value)} maxLength={280} /><select className={input} value={newStickyColor} onChange={event => setNewStickyColor(event.target.value)}>{noteColors.map(color => <option key={color.value} value={color.value}>{color.name}</option>)}</select><button className={primary}>Adicionar post-it</button></form>
+              {stickyNotes.length ? <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{stickyNotes.map(note => <article key={note.id} className={"sticky-note sticky-" + note.color + " rounded-xl p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"}><div className="mb-2 flex items-center justify-between gap-2"><span className="text-[10px] font-semibold uppercase tracking-wider opacity-60">Lembrete</span><button type="button" className="rounded-lg px-2 py-1 text-xs opacity-70 hover:opacity-100" onClick={() => setStickyNotes(current => current.filter(item => item.id !== note.id))} aria-label="Excluir post-it">Excluir</button></div><textarea aria-label="Editar post-it" className="min-h-24 w-full resize-y bg-transparent text-sm leading-6 outline-none placeholder:opacity-50" value={note.text} onChange={event => updateStickyNote(note.id, event.target.value)} maxLength={280} placeholder="Escreva aqui..." /><div className="mt-2 flex flex-wrap gap-1">{noteColors.map(color => <button key={color.value} type="button" aria-label={"Mudar cor para " + color.name} title={color.name} onClick={() => setStickyNotes(current => current.map(item => item.id === note.id ? { ...item, color: color.value } : item))} className={"h-4 w-4 rounded-full border " + (note.color === color.value ? "ring-2 ring-offset-2 ring-slate-500" : "border-black/10")} style={{ backgroundColor: ({ yellow: "#fef08a", blue: "#bfdbfe", pink: "#fbcfe8", green: "#bbf7d0", purple: "#ddd6fe" } as Record<string,string>)[color.value] }} />)}</div></article>)}</div> : <div className="mt-4 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">Seu mural está vazio. Crie o primeiro post-it acima.</div>}
+            </section>
           </div>
         )}
 
