@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
+import StudyBoard from "@/components/StudyBoard";
+import TutorChat from "@/components/TutorChat";
 
 type Task = { id: string; title: string; date: string; time: string; category: string; priority: string; done: boolean; notes: string };
 type Subject = { id: string; name: string; unit: string; chapter: string; pages: string; status: string; notes: string };
@@ -37,7 +39,7 @@ const defaultOpportunities: Opportunity[] = [
   { id: "bemyeyes", name: "Be My Eyes — conhecer o projeto", type: "Voluntariado", priority: "Baixa", status: "Monitorar", deadline: "", eligibility: "Somente conhecer; verificar a idade mínima oficial antes de qualquer cadastro.", source: "https://www.bemyeyes.com", notes: "Não realizar cadastro ou participação antes de cumprir os termos de idade." },
   { id: "debate", name: "Simulação / debate", type: "Debate", priority: "Alta", status: "Prevista", deadline: "2027-05-01", eligibility: "Participação prevista para maio de 2027.", source: "", notes: "Registrar preparação e participação." }
 ];
-const tabs = ["Início", "Agenda", "9º ano · Bernoulli", "Centro de estudos", "Materiais e recursos", "Vestibulinhos", "Oportunidades", "Notas", "Relatórios", "Tutor IA", "Configurações"];
+const tabs = ["Início", "Quadro inteligente", "Agenda", "9º ano · Bernoulli", "Centro de estudos", "Materiais e recursos", "Vestibulinhos", "Oportunidades", "Notas", "Relatórios", "Tutor IA", "Configurações"];
 const panel = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
 const input = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-700";
 const primary = "rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900";
@@ -289,9 +291,13 @@ export default function Home() {
             </div>
             <section className={panel}><h2 className="font-semibold">Próximas tarefas</h2>{upcoming.length ? <div className="mt-3 space-y-2">{upcoming.map(item => <div key={item.id} className="flex flex-wrap justify-between gap-2 rounded-xl bg-slate-50 p-3 text-sm"><span>{item.title}</span><span className="text-xs text-slate-500">{dateLabel(item.date)} {item.time}</span></div>)}</div> : <p className="mt-3 text-sm text-slate-500">Nenhuma tarefa futura registrada.</p>}</section>
             <section className={panel}>
-              <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">Mural de post-its</h2><p className="mt-1 text-xs text-slate-500">Anote ideias, dúvidas e lembretes rápidos. Clique no texto para editar.</p></div><span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">{stickyNotes.length} {stickyNotes.length === 1 ? "nota" : "notas"}</span></div>
-              <form onSubmit={addStickyNote} className="mt-4 grid gap-2 sm:grid-cols-[1fr_150px_auto]"><input className={input} placeholder="Escreva um lembrete..." value={newStickyText} onChange={event => setNewStickyText(event.target.value)} maxLength={280} /><select className={input} value={newStickyColor} onChange={event => setNewStickyColor(event.target.value)}>{noteColors.map(color => <option key={color.value} value={color.value}>{color.name}</option>)}</select><button className={primary}>Adicionar post-it</button></form>
-              {stickyNotes.length ? <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{stickyNotes.map(note => <article key={note.id} className={"sticky-note sticky-" + note.color + " rounded-xl p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"}><div className="mb-2 flex items-center justify-between gap-2"><span className="text-[10px] font-semibold uppercase tracking-wider opacity-60">Lembrete</span><button type="button" className="rounded-lg px-2 py-1 text-xs opacity-70 hover:opacity-100" onClick={() => setStickyNotes(current => current.filter(item => item.id !== note.id))} aria-label="Excluir post-it">Excluir</button></div><textarea aria-label="Editar post-it" className="min-h-24 w-full resize-y bg-transparent text-sm leading-6 outline-none placeholder:opacity-50" value={note.text} onChange={event => updateStickyNote(note.id, event.target.value)} maxLength={280} placeholder="Escreva aqui..." /><div className="mt-2 flex flex-wrap gap-1">{noteColors.map(color => <button key={color.value} type="button" aria-label={"Mudar cor para " + color.name} title={color.name} onClick={() => setStickyNotes(current => current.map(item => item.id === note.id ? { ...item, color: color.value } : item))} className={"h-4 w-4 rounded-full border " + (note.color === color.value ? "ring-2 ring-offset-2 ring-slate-500" : "border-black/10")} style={{ backgroundColor: ({ yellow: "#fef08a", blue: "#bfdbfe", pink: "#fbcfe8", green: "#bbf7d0", purple: "#ddd6fe" } as Record<string,string>)[color.value] }} />)}</div></article>)}</div> : <div className="mt-4 rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">Seu mural está vazio. Crie o primeiro post-it acima.</div>}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 className="font-semibold">Seu quadro de aprendizagem</h2><p className="mt-1 text-sm text-slate-500">Organize ideias, tarefas, revisões e oportunidades em um mural visual.</p></div>
+                <button type="button" onClick={() => setActive("Quadro inteligente")} className={primary}>Abrir quadro <span aria-hidden="true">→</span></button>
+              </div>
+              <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                {[["Ideias","Guarde assuntos e possibilidades."],["Em andamento","Acompanhe o que está fazendo."],["Concluído","Visualize o que já avançou."]].map(item => <div key={item[0]} className="rounded-xl bg-slate-50 p-3"><p className="text-sm font-semibold">{item[0]}</p><p className="mt-1 text-xs text-slate-500">{item[1]}</p></div>)}
+              </div>
             </section>
           </div>
         )}
@@ -375,9 +381,16 @@ export default function Home() {
           <section className={panel}><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Resumo acadêmico</h2><p className="mt-1 text-xs text-slate-500">O relatório utiliza apenas os registros deste navegador.</p></div><button className={primary} onClick={createReport}>Gerar relatório</button></div>{report && <><textarea readOnly className={input + " mt-4 font-mono text-xs leading-6"} rows={18} value={report} /><button className={secondary + " mt-3"} onClick={() => navigator.clipboard?.writeText(report)}>Copiar relatório</button></>}</section>
         )}
 
-        {ready && active === "Tutor IA" && (
-          <section className={panel}><p className="inline-block rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">IA ainda não conectada</p><h2 className="mt-4 text-xl font-semibold">Tutoria bidirecional</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">A tutoria terá dois modos: você poderá chamá-la a qualquer momento e ela também poderá iniciar conversas quando houver um motivo útil. Esta interface ainda não envia mensagens para uma IA; a conexão depende de um serviço seguro no servidor. Não coloque chaves de API no site ou no GitHub.</p><div className="mt-5 grid gap-3 sm:grid-cols-2"><article className="rounded-xl bg-slate-50 p-4"><h3 className="font-semibold">Quando você chamar</h3><p className="mt-2 text-sm leading-6 text-slate-600">Explicar conteúdos, resolver dúvidas passo a passo, criar exercícios originais, corrigir respostas e preparar revisões.</p></article><article className="rounded-xl bg-slate-50 p-4"><h3 className="font-semibold">Quando ela chamar</h3><p className="mt-2 text-sm leading-6 text-slate-600">Perceber erros recorrentes, sugerir revisão espaçada, alertar sobre tarefas acumuladas e recomendar um próximo passo adequado ao seu ritmo.</p></article></div><div className="mt-4"><h3 className="text-sm font-semibold">Comportamentos previstos</h3><ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600"><li>Usar seu planejamento, resultados e conteúdos estudados como contexto.</li><li>Oferecer materiais e exercícios relacionados ao assunto que você está aprendendo.</li><li>Explicar por que está fazendo uma recomendação e permitir que você aceite, adie ou recuse.</li><li>Respeitar horários de aula, atividades fixas, descanso e limites de notificações.</li><li>Não alterar compromissos importantes nem tomar decisões relevantes sem sua aprovação.</li></ul></div></section>
+        {ready && active === "Quadro inteligente" && (
+          <StudyBoard signals={{
+            pendingTasks: data.tasks.filter(item => !item.done).length,
+            reviewTopics: data.subjects.filter(item => item.status === "Precisa revisar").length,
+            studiedSessions: data.logs.length,
+            opportunities: data.opportunities.filter(item => item.status === "Monitorar" || item.status === "Prevista").length
+          }} />
         )}
+
+        {ready && active === "Tutor IA" && <TutorChat />}
 
         {ready && active === "Configurações" && (
           <div className="space-y-5">
