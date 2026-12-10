@@ -145,8 +145,13 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  // Durante as férias, escola e ISMART ficam ocultos, sem apagar os registros.
-  const visibleTasks = data.tasks.filter(item => !["escola", "ismart"].includes(item.category.trim().toLowerCase()));
+  // Durante as férias, compromissos suspensos e tarefas da viagem ficam ocultos, sem apagar registros.
+  const visibleTasks = data.tasks.filter(item => {
+    const category = item.category.trim().toLowerCase();
+    const isSuspended = ["escola", "ismart", "ccaa", "vôlei", "volei"].includes(category);
+    const isTravelDate = item.date >= "2026-12-23" && item.date <= "2026-12-27";
+    return !isSuspended && !isTravelDate;
+  });
   const completedTasks = visibleTasks.filter(item => item.done).length;
   const minutesStudied = data.logs.reduce((sum, item) => sum + item.minutes, 0);
   const average = data.grades.length
