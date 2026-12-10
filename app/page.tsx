@@ -149,8 +149,7 @@ export default function Home() {
       "","RESULTADOS",...data.grades.map(g=>`${g.subject} — ${g.assessment}: ${g.score}/${g.max} em ${fmt(g.date)}`),
       "","OPORTUNIDADES",...data.opportunities.filter(o=>o.status!=="Encerrada").map(o=>`${o.name} — ${o.status}${o.deadline?" — prazo "+fmt(o.deadline):""}`)
     ];
-    setReport(lines.join("
-"));
+    setReport(lines.join("\n"));
   }
 
   const todayLabel=new Intl.DateTimeFormat("pt-BR",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
