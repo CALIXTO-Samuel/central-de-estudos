@@ -4,9 +4,12 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Bot, Send, Trash2, LockKeyhole, LoaderCircle, Sparkles } from "lucide-react";
 
 type Message = { id: string; role: "user" | "assistant"; text: string; createdAt: string };
+type Grade = { id: string; institution?: string; subject: string; assessment: string; score: number; max: number; passingScore?: number; date: string };
+type StudyLog = { id: string; subject: string; topic: string; minutes: number; confidence: number; date: string };
+type Subject = { id: string; name: string; unit: string; chapter: string; pages: string; status: string; notes: string };
 const KEY = "central-estudos-tutor-chat-v1";
 
-export default function TutorChat() {
+export default function TutorChat({ grades, logs, subjects }: { grades: Grade[]; logs: StudyLog[]; subjects: Subject[] }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [ready, setReady] = useState(false);
@@ -35,7 +38,14 @@ export default function TutorChat() {
     try {
       const response = await fetch((endpoint.endsWith("/") ? endpoint.slice(0, -1) : endpoint) + "/api/assistant", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [...messages, userMessage].slice(-20).map(({ role, text }) => ({ role, content: text })) })
+        body: JSON.stringify({
+          messages: [...messages, userMessage].slice(-20).map(({ role, text }) => ({ role, content: text })),
+          academicContext: {
+            grades: grades.slice(0, 60),
+            studyLogs: logs.slice(0, 60),
+            subjects: subjects.slice(0, 60)
+          }
+        })
       });
       const payload = await response.json();
       if (!response.ok || typeof payload.reply !== "string") throw new Error(payload.error || "Não foi possível obter uma resposta.");
@@ -62,17 +72,8 @@ export default function TutorChat() {
       {notice && <p role="status" className="px-4 pb-3 text-xs text-slate-500">{notice}</p>}
     </section>
     <aside className="space-y-4">
-      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40"><div className="flex items-center gap-2 text-amber-900 dark:text-amber-200"><LockKeyhole size={16}/><h3 className="text-sm font-semibold">Integração pendente</h3></div><p className="mt-2 text-xs leading-5 text-amber-900/80 dark:text-amber-100/80">O chat usa um endereço de backend configurado em NEXT_PUBLIC_ASSISTANT_API_URL. A chave Groq permanece exclusivamente no servidor. Sem essa variável, o chat salva mensagens localmente e informa que a IA está indisponível.</p></section>
-      <section className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/30"><div className="flex items-center gap-2"><Bot size={16} className="text-emerald-800 dark:text-emerald-200"/><h3 className="text-sm font-semibold">Contexto acadêmico para a TutorIA</h3></div><p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">Perfil estruturado que deverá acompanhar as conversas quando a IA for conectada. Não contém nome completo, endereço, documentos ou credenciais.</p><div className="mt-3 space-y-3 text-xs leading-5 text-slate-700 dark:text-slate-200">
-        <div><b>Estudante</b><p>13 anos em dezembro de 2026; completa 14 em 7 de junho de 2027. Cursará o 9º ano em 2027. Material Bernoulli como referência escolar principal.</p></div>
-        <div><b>Objetivos e prioridades</b><p>Aprendizagem sólida no 9º ano; IFMG como prioridade principal; CEFET-MG e COLTEC como trilhas de alta prioridade. OBMEP e OBI prioritárias. Acompanhar ONHB, OBG, OBA/OBAFOG e outras oportunidades compatíveis, sempre conferindo idade, série, data de corte e edital oficial.</p></div>
-        <div><b>Rotina semanal conhecida</b><p>Escola de segunda a sexta, 07:00–12:35; CCAA segunda e quarta, 12:35–16:00; ISMART por 1 hora em dias úteis; natação terça e quinta, 17:00–17:45; vôlei sexta, 15:30–16:50, e sábado, 08:00–09:30; esteira 30 minutos segunda, quarta e sábado (sábado preferencialmente à tarde). Duolingo diariamente e ao menos 30 minutos para demandas escolares em dias letivos. Considerar deslocamentos, refeições e descanso.</p></div>
-        <div><b>Estilo de aprendizagem e ferramentas</b><p>Usar explicações naturais, claras e sem linguagem artificial; dividir assuntos difíceis em etapas; combinar explicação, exemplo resolvido, prática, correção e revisão espaçada. Recomendar materiais concretos, plataformas e atividades com justificativa. Inglês com Duolingo, filmes, músicas e livros; considerar Khan Academy, Portal da OBMEP, OBI, PhET, GeoGebra, BBC Learning English e British Council quando pertinentes.</p></div>
-        <div><b>Interesses e projetos</b><p>Tecnologia, programação, criação de projetos, IA, robótica/hardware, música e instrumentos, escrita de poemas, Marvel (especialmente Spider-Man e Loki), Fórmula 1 e McLaren. Projetos relevantes: VERA (água e sustentabilidade), ELION (hardware e computação local) e atividades do ISMART/Coruja Lab. Usar esses interesses como exemplos e temas de projetos, sem forçar toda recomendação a se relacionar com eles.</p></div>
-        <div><b>Experiências e acompanhamento</b><p>Participação em atividades do ISMART, debates e simulações; previsão de simulação/debate em maio de 2027. Sprint Behring concluída; acompanhar futuras oportunidades da Behring Academy adequadas ao 9º ano. Be My Eyes: apenas conhecer por enquanto e respeitar a idade mínima oficial antes de qualquer participação.</p></div>
-        <div><b>Preferências e limites</b><p>Organização híbrida: autonomia para tarefas comuns e sugestões flexíveis; pedir aprovação antes de alterar compromissos importantes. Não recomendar LALA Bootcamp. Não inventar notas, resultados, capítulos Bernoulli, prazos ou regras. Não transformar todos os interesses em obrigações nem preencher todo o tempo livre. Priorizar opções gratuitas ou econômicas e verificar antes de recomendar compras.</p></div>
-      </div></section>
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900"><div className="flex items-center gap-2"><Sparkles size={16} className="text-emerald-700"/><h3 className="text-sm font-semibold">O que o tutor deverá fazer</h3></div><ul className="mt-3 space-y-2 text-xs leading-5 text-slate-600 dark:text-slate-300"><li>• Explicar conteúdos do 9º ano com exemplos.</li><li>• Criar exercícios, quizzes e flashcards originais.</li><li>• Corrigir respostas e identificar erros recorrentes.</li><li>• Relacionar dúvidas ao Bernoulli e às trilhas de seleção.</li><li>• Recomendar materiais, ferramentas e oportunidades.</li><li>• Iniciar revisões e acompanhamentos com limites configuráveis.</li></ul></section>
+      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40"><div className="flex items-center gap-2 text-amber-900 dark:text-amber-200"><LockKeyhole size={16}/><h3 className="text-sm font-semibold">Conexão e dados acadêmicos</h3></div><p className="mt-2 text-xs leading-5 text-amber-900/80 dark:text-amber-100/80">Quando o backend estiver configurado, a conversa enviará à IA as notas, sessões de estudo e conteúdos cadastrados para personalizar as explicações. A chave Groq fica somente no servidor. Não inclua informações pessoais desnecessárias.</p><p className="mt-2 text-xs text-amber-900/80 dark:text-amber-100/80">{grades.length} avaliações · {logs.length} sessões · {subjects.length} conteúdos disponíveis para análise.</p></section>
+      <section className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 dark:border-emerald-900 dark:bg-emerald-950/30"><div className="flex items-center gap-2"><Bot size={16} className="text-emerald-800 dark:text-emerald-200"/><h3 className="text-sm font-semibold">Leitura do seu desempenho</h3></div><p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">A TutorIA considera as notas por disciplina, a nota máxima, a média mínima quando informada, a evolução entre avaliações e o domínio percebido nas sessões de estudo. Ela usa esses sinais para ajustar o nível das explicações, escolher exercícios e recomendar revisões.</p><p className="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">Uma nota isolada não comprova domínio. Quando houver poucos registros ou uma matéria sem nota identificada, a TutorIA deve dizer que ainda não há dados suficientes, em vez de inventar uma conclusão.</p></section>
       <section className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900"><h3 className="text-sm font-semibold">Sugestões de conversa</h3><div className="mt-3 space-y-2">{["Explique um assunto que estou estudando.", "Monte 5 exercícios de matemática para praticar.", "Ajude-me a organizar a preparação para o IFMG.", "Como posso revisar melhor o conteúdo do Bernoulli?"].map(prompt => <button key={prompt} type="button" onClick={() => setText(prompt)} className="w-full rounded-xl bg-slate-50 p-3 text-left text-xs leading-5 text-slate-600 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">{prompt}</button>)}</div></section>
       <p className="text-[11px] leading-5 text-slate-400">Envio de PDFs, imagens, geração de respostas e mensagens proativas serão habilitados após a implementação do backend e das permissões necessárias.</p>
     </aside>
