@@ -511,9 +511,11 @@ function DailyPlannerBook() {
     const now = new Date(clock);
     const isPastDay = date < today();
     const range = item.match(/(\d{2}):(\d{2})[–-](\d{2}):(\d{2})/);
-    if (range) {
+    const singleTime = item.match(/(?:^|\\s)([01]?\\d|2[0-3]):([0-5]\\d)(?!.*[01]?\\d:[0-5]\\d)/);
+    if (range || singleTime) {
       const due = new Date(date + "T00:00:00");
-      due.setHours(Number(range[3]), Number(range[4]) + 60, 0, 0);
+      if (range) due.setHours(Number(range[3]), Number(range[4]) + 60, 0, 0);
+      else due.setHours(Number(singleTime![1]), Number(singleTime![2]) + 60, 0, 0);
       if ((isPastDay || date === today()) && now.getTime() > due.getTime()) return "Não feita";
       return "Pendente";
     }
