@@ -24,11 +24,7 @@ const statuses: Status[] = ["A fazer", "Em andamento", "Concluído"];
 const priorities: Priority[] = ["Baixa", "Média", "Alta"];
 const makeId = () => typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + Math.random();
 
-const starter: Card[] = [
-  { id: "starter-1", title: "Revisar matemática", description: "Escolher um assunto do Bernoulli e resolver alguns exercícios.", color: "yellow", status: "A fazer", tag: "Matemática", reason: "Tarefa de exemplo: edite ou exclua.", createdAt: new Date().toISOString(), priority: "Alta", x: 36, y: 34 },
-  { id: "starter-2", title: "Praticar inglês", description: "Fazer a atividade diária no Duolingo.", color: "pink", status: "Em andamento", tag: "Inglês", reason: "Tarefa de exemplo: edite ou exclua.", createdAt: new Date().toISOString(), priority: "Média", x: 224, y: 62 },
-  { id: "starter-3", title: "Preparação IFMG", description: "Separar uma prova anterior para conhecer o formato.", color: "blue", status: "A fazer", tag: "IFMG", reason: "Tarefa de exemplo: edite ou exclua.", createdAt: new Date().toISOString(), priority: "Alta", x: 412, y: 28 }
-];
+// O mural inicia vazio para não apresentar tarefas fictícias como se fossem reais.
 
 export default function StudyBoard({ signals }: { signals: Signals }) {
   const [cards, setCards] = useState<Card[]>([]);
@@ -54,8 +50,8 @@ export default function StudyBoard({ signals }: { signals: Signals }) {
           priority: card.priority ?? "Média",
           status: card.status === "Concluído" ? "Concluído" : card.status === "Em andamento" ? "Em andamento" : "A fazer"
         })));
-      } else setCards(starter);
-    } catch { setCards(starter); }
+      } else setCards([]);
+    } catch { setCards([]); }
     setLoaded(true);
   }, []);
   useEffect(() => { if (loaded) localStorage.setItem(KEY, JSON.stringify(cards)); }, [cards, loaded]);
