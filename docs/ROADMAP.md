@@ -25,12 +25,12 @@
 - [ ] Registrar tarefas, dúvidas, provas e conteúdos cobrados.
 - [ ] Criar tutor que explique conteúdos e verifique compreensão.
 - [ ] Criar banco de exercícios e correção comentada.
-- [ ] Criar caderno de erros e revisão espaçada.
+- [x] Criar caderno de erros e revisão espaçada local.
 - [ ] Criar acompanhamento de domínio por habilidade e disciplina.
 - [ ] Registrar notas e calcular médias somente com critérios reais.
 
 ## Fase 4 — Centro de estudos e vestibulinhos
-- [ ] Flashcards e mapas conceituais.
+- [x] Flashcards com intervalos adaptativos e caderno de erros.\n- [ ] Mapas conceituais.
 - [ ] Simulados por matéria, assunto e instituição.
 - [ ] Trilhas de preparação separadas para IFMG, CEFET-MG e COLTEC.
 - [ ] Análise de provas anteriores e editais oficiais.
