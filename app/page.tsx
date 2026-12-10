@@ -25,7 +25,7 @@ const emptyData: AppData = { tasks: [], subjects: [], opportunities: [], grades:
 const defaultOpportunities: Opportunity[] = [
   { id: "ifmg", name: "Processo seletivo IFMG", type: "Ensino médio", priority: "Máxima", status: "Monitorar", deadline: "", eligibility: "Conferir edital vigente, campus e requisitos.", source: "https://www.ifmg.edu.br/portal/processo-seletivo", notes: "Prioridade principal de preparação." },
   { id: "cefet", name: "Processo seletivo CEFET-MG", type: "Ensino médio", priority: "Alta", status: "Monitorar", deadline: "", eligibility: "Conferir edital vigente.", source: "https://www.cefetmg.br", notes: "Manter trilha de preparação própria." },
-  { id: "coltec", name: "COLTEC / UFMG", type: "Ensino médio", priority: "Alta", status: "Monitorar", deadline: "", eligibility: "Conferir edital vigente.", source: "https://www.coltec.ufmg.br", notes: "Manter trilha de preparação própria." },
+  { id: "coltec", name: "COLTEC", type: "Ensino médio", priority: "Alta", status: "Monitorar", deadline: "", eligibility: "Conferir edital vigente.", source: "https://www.coltec.ufmg.br", notes: "Manter trilha de preparação própria." },
   { id: "obmep", name: "OBMEP", type: "Olimpíada", priority: "Alta", status: "Monitorar", deadline: "", eligibility: "Confirmar inscrição e regras com a escola.", source: "https://www.obmep.org.br", notes: "Matemática." },
   { id: "obi", name: "Olimpíada Brasileira de Informática", type: "Olimpíada", priority: "Alta", status: "Monitorar", deadline: "", eligibility: "Conferir modalidade e regulamento.", source: "https://olimpiada.ic.unicamp.br", notes: "Programação e raciocínio computacional." },
   { id: "onhb", name: "Olimpíada Nacional em História do Brasil", type: "Olimpíada", priority: "Média", status: "Monitorar", deadline: "", eligibility: "Conferir regras e inscrição em equipe.", source: "https://www.olimpiadadehistoria.com.br", notes: "História." },
@@ -307,16 +307,16 @@ export default function Home() {
 
         {ready && active === "Agenda" && (
           <div className="space-y-5">
-            <section className={panel}><h2 className="mb-4 font-semibold">Adicionar tarefa</h2><form onSubmit={addTask} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <DailyPlannerBook />
+            <section className={panel}><h2 className="mb-4 font-semibold">Adicionar tarefa à agenda</h2><form onSubmit={addTask} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               <input required className={input + " sm:col-span-2 xl:col-span-3"} placeholder="O que precisa fazer?" value={taskTitle} onChange={event => setTaskTitle(event.target.value)} />
               <input type="date" className={input} value={taskDate} onChange={event => setTaskDate(event.target.value)} />
               <input type="time" className={input} value={taskTime} onChange={event => setTaskTime(event.target.value)} />
-              <select className={input} value={taskCategory} onChange={event => setTaskCategory(event.target.value)}>{["Estudos", "Escola", "ISMART", "Inglês", "Vestibulinho", "Pessoal"].map(item => <option key={item}>{item}</option>)}</select>
+              <select className={input} value={taskCategory} onChange={event => setTaskCategory(event.target.value)}>{["Estudos", "Escola", "ISMART", "CCAA", "Inglês", "Vestibulinho", "Pessoal"].map(item => <option key={item}>{item}</option>)}</select>
               <select className={input} value={taskPriority} onChange={event => setTaskPriority(event.target.value)}>{["Baixa", "Normal", "Alta"].map(item => <option key={item}>{item}</option>)}</select>
               <button className={primary}>Adicionar tarefa</button>
             </form></section>
-            <section className={panel}><h2 className="mb-3 font-semibold">Lista de tarefas</h2>{filteredTasks.length ? <div className="space-y-2">{filteredTasks.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map(item => <div key={item.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-100 p-3"><input aria-label="Concluída" type="checkbox" checked={item.done} onChange={event => setData(current => ({ ...current, tasks: current.tasks.map(task => task.id === item.id ? { ...task, done: event.target.checked } : task) }))} /><div className="min-w-0 flex-1"><p className={"text-sm font-medium " + (item.done ? "text-slate-400 line-through" : "text-slate-800")}>{item.title}</p><p className="mt-1 text-xs text-slate-500">{dateLabel(item.date)} {item.time} · {item.category} · prioridade {item.priority}</p></div><button className="text-xs text-rose-600" onClick={() => deleteItem("tasks", item.id)}>Excluir</button></div>)}</div> : <p className="text-sm text-slate-500">Nenhuma tarefa cadastrada.</p>}</section>
-            <Routine />
+            <section className={panel}><h2 className="mb-3 font-semibold">Outras tarefas e compromissos</h2>{filteredTasks.length ? <div className="space-y-2">{filteredTasks.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map(item => <div key={item.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-100 p-3"><input aria-label="Concluída" type="checkbox" checked={item.done} onChange={event => setData(current => ({ ...current, tasks: current.tasks.map(task => task.id === item.id ? { ...task, done: event.target.checked } : task) }))} /><div className="min-w-0 flex-1"><p className={"text-sm font-medium " + (item.done ? "text-slate-400 line-through" : "text-slate-800")}>{item.title}</p><p className="mt-1 text-xs text-slate-500">{dateLabel(item.date)} {item.time} · {item.category} · prioridade {item.priority}</p></div><button className="text-xs text-rose-600" onClick={() => deleteItem("tasks", item.id)}>Excluir</button></div>)}</div> : <p className="text-sm text-slate-500">Nenhuma tarefa cadastrada.</p>}</section>
           </div>
         )}
 
@@ -408,6 +408,44 @@ export default function Home() {
       {notice && <div role="status" className="fixed bottom-4 right-4 rounded-xl bg-slate-900 px-4 py-3 text-sm text-white shadow-lg">{notice}</div>}
     </div>
   );
+}
+
+function DailyPlannerBook() {
+  const [date, setDate] = useState(today());
+  const [checks, setChecks] = useState<Record<string, boolean>>({});
+  const [custom, setCustom] = useState("");
+  const [customItems, setCustomItems] = useState<Record<string, string[]>>({});
+  const key = "central-estudos-daily-book-v1";
+  useEffect(() => {
+    try { const raw = localStorage.getItem(key); if (raw) { const parsed = JSON.parse(raw); setChecks(parsed.checks || {}); setCustomItems(parsed.customItems || {}); } } catch {}
+  }, []);
+  useEffect(() => { localStorage.setItem(key, JSON.stringify({ checks, customItems })); }, [checks, customItems]);
+  const day = new Date(date + "T12:00:00").getDay();
+  const fixed: string[] = ["Duolingo"];
+  if (day >= 1 && day <= 5) fixed.push("Escola", "ISMART — 1 hora", "Demandas escolares — 30 min");
+  if (day === 1 || day === 3) fixed.push("CCAA");
+  if (day === 2 || day === 4) fixed.push("Natação");
+  if (day === 5 || day === 6) fixed.push("Vôlei");
+  if (day === 1 || day === 3 || day === 6) fixed.push("Esteira — 30 min");
+  fixed.push("Bernoulli / revisão", "Khan Academy (se planejado)");
+  const items = [...fixed, ...(customItems[date] || [])];
+  const done = items.filter(item => checks[date + "|" + item]).length;
+  const changeDay = (amount: number) => { const d = new Date(date + "T12:00:00"); d.setDate(d.getDate() + amount); setDate(d.toISOString().slice(0,10)); };
+  function add(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (!custom.trim()) return; setCustomItems(current => ({ ...current, [date]: [...(current[date] || []), custom.trim()] })); setCustom(""); }
+  return <section className="overflow-hidden rounded-2xl border border-slate-200 bg-[#f4efe5] shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-900/10 bg-[#e8ddc9] px-5 py-4 dark:bg-slate-800">
+      <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-900/60 dark:text-amber-200/70">Planner pessoal</p><h2 className="text-xl font-semibold text-slate-800 dark:text-white">Agenda diária</h2><p className="text-xs text-slate-600 dark:text-slate-300">Um livrinho para acompanhar cada dia.</p></div>
+      <div className="flex items-center gap-2"><button type="button" onClick={() => changeDay(-1)} className="rounded-lg border border-slate-300 bg-white/70 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700">←</button><input aria-label="Escolher dia" type="date" value={date} onChange={e => setDate(e.target.value)} className="rounded-lg border border-slate-300 bg-white/80 px-2 py-2 text-sm text-slate-800 dark:border-slate-600 dark:bg-slate-700 dark:text-white"/><button type="button" onClick={() => changeDay(1)} className="rounded-lg border border-slate-300 bg-white/70 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700">→</button></div>
+    </header>
+    <div className="grid gap-0 md:grid-cols-[minmax(0,1fr)_220px]">
+      <div className="border-r border-amber-900/10 p-5">
+        <div className="mb-4 flex items-center justify-between"><h3 className="font-semibold text-slate-800 dark:text-white">{new Date(date + "T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</h3><span className="text-xs text-slate-500">{done}/{items.length} feitos</span></div>
+        <div className="space-y-2">{items.map((item,index) => <label key={date + item + index} className="flex cursor-pointer items-center gap-3 rounded-xl border border-amber-900/10 bg-white/65 p-3 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"><input type="checkbox" checked={!!checks[date + "|" + item]} onChange={e => setChecks(current => ({ ...current, [date + "|" + item]: e.target.checked }))}/><span className={checks[date + "|" + item] ? "text-slate-400 line-through" : ""}>{item}</span><span className="ml-auto text-[10px] text-slate-400">{index < fixed.length ? "Rotina" : "Extra"}</span></label>)}</div>
+        <form onSubmit={add} className="mt-4 flex gap-2"><input value={custom} onChange={e => setCustom(e.target.value)} placeholder="Adicionar tarefa, ferramenta ou atividade..." className="min-w-0 flex-1 rounded-xl border border-amber-900/15 bg-white/80 px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-white"/><button className="rounded-xl bg-emerald-800 px-3 py-2 text-sm font-semibold text-white">Adicionar</button></form>
+      </div>
+      <aside className="bg-[#eee5d6] p-5 dark:bg-slate-800/70"><p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Progresso do dia</p><p className="mt-2 text-3xl font-semibold text-slate-800 dark:text-white">{items.length ? Math.round(done/items.length*100) : 0}%</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-300 dark:bg-slate-700"><div className="h-full rounded-full bg-emerald-700" style={{width: (items.length ? done/items.length*100 : 0) + "%"}}/></div><p className="mt-4 text-xs leading-5 text-slate-600 dark:text-slate-300">Marque cada item quando terminar. As listas e marcações ficam salvas neste navegador, separadas por data.</p><button type="button" onClick={() => setDate(today())} className="mt-4 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium dark:border-slate-600">Voltar para hoje</button></aside>
+    </div>
+  </section>;
 }
 
 function Routine() {
