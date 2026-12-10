@@ -18,7 +18,7 @@ button, input, textarea { font: inherit; }
 /* Tema escuro */
 :root.dark { color-scheme: dark; }
 .dark body { background: #0b1220; color: #e5e7eb; }
-.dark .bg-\\[\\#f6f8f5\\] { background: #0b1220 !important; }
+.dark body > div { background: #0b1220 !important; color: #e5e7eb !important; }
 .dark .bg-white { background: #111c2e !important; }
 .dark .bg-slate-50 { background: #172337 !important; }
 .dark .bg-slate-100 { background: #243247 !important; }
@@ -33,7 +33,7 @@ button, input, textarea { font: inherit; }
 .dark .text-emerald-800 { color: #a7f3d0 !important; }
 .dark input, .dark select, .dark textarea { background-color: #111c2e; color: #e5e7eb; border-color: #334155; }
 .dark input::placeholder, .dark textarea::placeholder { color: #64748b; }
-.dark .hover\\:bg-slate-50:hover { background: #1e293b !important; }
+.dark button:hover { filter: brightness(1.08); }
 .dark footer { border-color: #2b3b51; }
 .sticky-note { min-height: 175px; border: 1px solid rgb(0 0 0 / 5%); }
 .sticky-yellow { background: #fef08a; color: #422006; }
