@@ -57,6 +57,7 @@
 ## Fase 7 — Assistente de IA
 - [x] Criar interface de tutor com histórico de conversa na sessão.
 - [x] Criar rota inicial de IA no servidor com Groq, sem expor a chave no frontend.
+- [x] Enviar notas, sessões e conteúdos cadastrados como contexto para a TutorIA adaptar explicações e recomendações.
 - [ ] Evoluir a integração para uma camada independente de provedor e configurar limites, autenticação e tratamento de erros.
 - [ ] Transformar mensagens e materiais enviados em registros e tarefas.
 - [ ] Analisar resultados, simulados e erros.
