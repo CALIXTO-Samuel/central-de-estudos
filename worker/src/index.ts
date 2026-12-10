@@ -1,0 +1,125 @@
+export interface Env {
+  GROQ_API_KEY: string;
+  GROQ_MODEL?: string;
+  APP_ORIGIN: string;
+}
+
+type ChatMessage = { role: "user" | "assistant"; content: string };
+
+const SYSTEM_PROMPT = `Você é a TutorIA da Central de Estudos, uma tutora acadêmica em português brasileiro.
+Ajude o estudante a aprender, não apenas a copiar respostas. Explique em etapas, use exemplos adequados ao nível escolar e proponha prática quando útil.
+Seja natural, clara, paciente e objetiva. Não invente capítulos, notas, datas, editais, resultados ou regras. Diferencie fatos confirmados de estimativas e peça a fonte oficial quando necessário.
+Considere que o estudante é menor de idade: mantenha conteúdo apropriado, preserve privacidade e não incentive atividades perigosas. Não solicite endereço, documentos, senhas ou dados sensíveis.
+Você não tem acesso direto ao site, agenda, arquivos ou contas do estudante nesta versão. Não diga que alterou tarefas, editou páginas, enviou mensagens ou executou ações externas. Quando pedirem uma alteração, explique que a execução por ferramentas ainda precisa ser conectada.`;
+
+function json(data: unknown, status = 200, origin = "*") {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
+      "Access-Control-Allow-Headers": "Content-Type"
+    }
+  });
+}
+
+function validMessages(value: unknown): value is ChatMessage[] {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 20) return false;
+  return value.every((item) =>
+    item && typeof item === "object" &&
+    ((item as ChatMessage).role === "user" || (item as ChatMessage).role === "assistant") &&
+    typeof (item as ChatMessage).content === "string" &&
+    (item as ChatMessage).content.trim().length > 0 &&
+    (item as ChatMessage).content.length <= 4000
+  );
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const origin = request.headers.get("Origin") || "";
+    const allowedOrigin = env.APP_ORIGIN || "";
+    if (allowedOrigin && origin && origin !== allowedOrigin) {
+      return json({ error: "Origem não autorizada." }, 403, allowedOrigin);
+    }
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": allowedOrigin || origin,
+          "Access-Control-Allow-Methods": "POST, OPTIONS, GET",
+          "Access-Control-Allow-Headers": "Content-Type",
+          "Access-Control-Max-Age": "86400"
+        }
+      });
+    }
+
+    const url = new URL(request.url);
+    if (request.method === "GET" && url.pathname === "/api/health") {
+      return json({ ok: true, service: "central-estudos-assistant", modelConfigured: Boolean(env.GROQ_MODEL) }, 200, allowedOrigin || origin || "*");
+    }
+
+    if (request.method !== "POST" || url.pathname !== "/api/assistant") {
+      return json({ error: "Rota não encontrada." }, 404, allowedOrigin || origin || "*");
+    }
+
+    if (!env.GROQ_API_KEY) {
+      return json({ error: "Backend sem chave Groq configurada." }, 503, allowedOrigin || origin || "*");
+    }
+
+    const contentLength = Number(request.headers.get("Content-Length") || "0");
+    if (contentLength > 32_000) return json({ error: "Solicitação muito grande." }, 413, allowedOrigin || origin || "*");
+
+    let body: { messages?: unknown };
+    try {
+      body = await request.json() as { messages?: unknown };
+    } catch {
+      return json({ error: "Corpo JSON inválido." }, 400, allowedOrigin || origin || "*");
+    }
+
+    if (!validMessages(body.messages)) {
+      return json({ error: "Envie de 1 a 20 mensagens válidas, com até 4.000 caracteres cada." }, 400, allowedOrigin || origin || "*");
+    }
+
+    const messages = body.messages.map(({ role, content }) => ({ role, content: content.trim() }));
+    if (!messages.some((message) => message.role === "user")) {
+      return json({ error: "A conversa precisa conter uma mensagem do estudante." }, 400, allowedOrigin || origin || "*");
+    }
+
+    try {
+      const upstream = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${env.GROQ_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: env.GROQ_MODEL || "llama-3.3-70b-versatile",
+          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+          temperature: 0.35,
+          max_tokens: 1200
+        }),
+        signal: AbortSignal.timeout(25_000)
+      });
+
+      const result = await upstream.json() as {
+        choices?: Array<{ message?: { content?: string } }>;
+        error?: { message?: string };
+      };
+
+      if (!upstream.ok) {
+        return json({ error: upstream.status === 429 ? "Limite temporário do provedor atingido. Tente novamente mais tarde." : "O provedor de IA não conseguiu processar a solicitação." }, upstream.status === 429 ? 429 : 502, allowedOrigin || origin || "*");
+      }
+
+      const reply = result.choices?.[0]?.message?.content;
+      if (typeof reply !== "string" || !reply.trim()) {
+        return json({ error: "O provedor retornou uma resposta vazia." }, 502, allowedOrigin || origin || "*");
+      }
+      return json({ reply: reply.trim() }, 200, allowedOrigin || origin || "*");
+    } catch {
+      return json({ error: "Falha de conexão ou tempo limite ao consultar a IA." }, 502, allowedOrigin || origin || "*");
+    }
+  }
+};

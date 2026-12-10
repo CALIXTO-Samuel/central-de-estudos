@@ -1,0 +1,10 @@
+name = "central-estudos-assistant"
+main = "src/index.ts"
+compatibility_date = "2026-12-10"
+
+[vars]
+GROQ_MODEL = "llama-3.3-70b-versatile"
+APP_ORIGIN = "https://calixto-samuel.github.io"
+
+# Configure GROQ_API_KEY como secret no painel/CLI do Cloudflare.
+# Nunca adicione a chave a este arquivo ou ao Git.
