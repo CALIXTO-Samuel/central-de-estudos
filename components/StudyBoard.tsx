@@ -136,7 +136,7 @@ export default function StudyBoard({ signals }: { signals: Signals }) {
       </div>
     </section>
 
-    <section className="overflow-hidden rounded-2xl border border-slate-300 bg-[#e9e6df] p-2 shadow-inner dark:border-slate-700 dark:bg-[#252a30]">
+    <section className="overflow-x-auto rounded-2xl border border-slate-300 bg-[#e9e6df] p-2 shadow-inner dark:border-slate-700 dark:bg-[#252a30]">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-2 pt-1 text-xs text-slate-600 dark:text-slate-300">
         <span>QUADRO · PLANEJAMENTO PESSOAL</span><span>Arraste os post-its para reposicioná-los</span>
       </div>
