@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Bot, Send, Trash2, LockKeyhole, LoaderCircle } from "lucide-react";
+import { Bot, Send, Trash2, LockKeyhole, LoaderCircle, Sparkles } from "lucide-react";
 
 type Message = { id: string; role: "user" | "assistant"; text: string; createdAt: string };
 const KEY = "central-estudos-tutor-chat-v1";
