@@ -45,6 +45,7 @@ const panel = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
 const input = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-700";
 const primary = "rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900";
 const secondary = "rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50";
+function safeReadStorage<T>(key: string, fallback: T): T { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) as T : fallback; } catch { return fallback; } }
 const dateLabel = (value: string) => value ? new Date(value + "T12:00:00").toLocaleDateString("pt-BR") : "Sem data";
 
 type LearningResource = { name: string; area: string; use: string; url: string; cost: string };
@@ -206,11 +207,12 @@ export default function Home() {
       exportedAt: new Date().toISOString(),
       data,
       review: {
-        flashcards: localStorage.getItem("ce-flashcards-v1") ? JSON.parse(localStorage.getItem("ce-flashcards-v1") as string) : [],
-        errorbook: localStorage.getItem("ce-errorbook-v1") ? JSON.parse(localStorage.getItem("ce-errorbook-v1") as string) : []
+        flashcards: safeReadStorage("ce-flashcards-v1", []),
+        errorbook: safeReadStorage("ce-errorbook-v1", [])
       },
       stickyNotes,
-      theme
+      theme,
+      studyBoard: safeReadStorage("central-estudos-board-v3", [])
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -236,6 +238,8 @@ export default function Home() {
         localStorage.setItem("ce-errorbook-v1", JSON.stringify(Array.isArray(parsed.review.errorbook) ? parsed.review.errorbook : []));
       }
       if (Array.isArray(parsed.stickyNotes)) setStickyNotes(parsed.stickyNotes);
+      if (Array.isArray(parsed.studyBoard)) localStorage.setItem("central-estudos-board-v3", JSON.stringify(parsed.studyBoard));
+      window.dispatchEvent(new Event("ce-backup-imported"));
       if (parsed.theme === "light" || parsed.theme === "dark") setTheme(parsed.theme);
       setNotice("Backup importado. Recarregue a seção de revisão se ela já estava aberta.");
     } catch {
