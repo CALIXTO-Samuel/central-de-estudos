@@ -6,13 +6,13 @@ type Card={id:string,subject:string,front:string,back:string,due:string,interval
 type ErrorItem={id:string,subject:string,question:string,mistake:string,correction:string,done:boolean};
 const CK="ce-flashcards-v1",EK="ce-errorbook-v1";
 const uid=()=>crypto.randomUUID?.()??String(Date.now())+Math.random();
-const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const box="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
 export default function ReviewStudio(){
  const [cards,setCards]=useState<Card[]>([]),[errors,setErrors]=useState<ErrorItem[]>([]),[ready,setReady]=useState(false);
  const [subject,S]=useState(""),[front,F]=useState(""),[back,B]=useState(""),[answer,A]=useState(false),[active,SA]=useState("");
  const [es,ES]=useState(""),[q,Q]=useState(""),[mistake,M]=useState(""),[fix,X]=useState("");
- useEffect(()=>{try{const c=localStorage.getItem(CK),e=localStorage.getItem(EK);if(c){const v=JSON.parse(c);if(Array.isArray(v))setCards(v)}if(e){const v=JSON.parse(e);if(Array.isArray(v))setErrors(v)}}catch{}setReady(true)},[]);
+ useEffect(()=>{const load=()=>{try{const c=localStorage.getItem(CK),e=localStorage.getItem(EK);if(c){const v=JSON.parse(c);if(Array.isArray(v))setCards(v)}if(e){const v=JSON.parse(e);if(Array.isArray(v))setErrors(v)}}catch{setCards([]);setErrors([])}};load();setReady(true);window.addEventListener("ce-backup-imported",load);return()=>window.removeEventListener("ce-backup-imported",load)},[]);
  useEffect(()=>{if(ready){localStorage.setItem(CK,JSON.stringify(cards));localStorage.setItem(EK,JSON.stringify(errors))}},[cards,errors,ready]);
  const due=useMemo(()=>cards.filter(c=>c.due<=day()),[cards]);
  const current=due.find(c=>c.id===active)||due[0];
