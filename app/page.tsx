@@ -37,12 +37,33 @@ const defaultOpportunities: Opportunity[] = [
   { id: "bemyeyes", name: "Be My Eyes — conhecer o projeto", type: "Voluntariado", priority: "Baixa", status: "Monitorar", deadline: "", eligibility: "Somente conhecer; verificar a idade mínima oficial antes de qualquer cadastro.", source: "https://www.bemyeyes.com", notes: "Não realizar cadastro ou participação antes de cumprir os termos de idade." },
   { id: "debate", name: "Simulação / debate", type: "Debate", priority: "Alta", status: "Prevista", deadline: "2027-05-01", eligibility: "Participação prevista para maio de 2027.", source: "", notes: "Registrar preparação e participação." }
 ];
-const tabs = ["Início", "Agenda", "9º ano · Bernoulli", "Centro de estudos", "Vestibulinhos", "Oportunidades", "Notas", "Relatórios", "Tutor IA", "Configurações"];
+const tabs = ["Início", "Agenda", "9º ano · Bernoulli", "Centro de estudos", "Materiais e recursos", "Vestibulinhos", "Oportunidades", "Notas", "Relatórios", "Tutor IA", "Configurações"];
 const panel = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
 const input = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-700";
 const primary = "rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900";
 const secondary = "rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50";
 const dateLabel = (value: string) => value ? new Date(value + "T12:00:00").toLocaleDateString("pt-BR") : "Sem data";
+
+type LearningResource = { name: string; area: string; use: string; url: string; cost: string };
+const learningResources: LearningResource[] = [
+  { name: "Khan Academy", area: "Matemática e ciências", use: "Aulas, explicações e exercícios com prática progressiva.", url: "https://pt.khanacademy.org/", cost: "Gratuito" },
+  { name: "Portal da OBMEP", area: "Matemática", use: "Videoaulas, material teórico e problemas para aprofundamento.", url: "https://portaldaobmep.impa.br/", cost: "Gratuito" },
+  { name: "OBI — materiais e provas", area: "Informática", use: "Problemas de lógica e programação de edições anteriores.", url: "https://olimpiada.ic.unicamp.br/", cost: "Gratuito" },
+  { name: "PhET", area: "Ciências", use: "Simulações interativas de física, química, biologia e matemática.", url: "https://phet.colorado.edu/pt_BR/", cost: "Gratuito" },
+  { name: "GeoGebra", area: "Matemática", use: "Explorar geometria, funções, gráficos e construções.", url: "https://www.geogebra.org/", cost: "Gratuito" },
+  { name: "Toda Matéria", area: "Humanidades e ciências", use: "Consultar explicações introdutórias e revisar conceitos; conferir com o material escolar.", url: "https://www.todamateria.com.br/", cost: "Gratuito" },
+  { name: "BBC Learning English", area: "Inglês", use: "Praticar compreensão oral, vocabulário e pronúncia.", url: "https://www.bbc.co.uk/learningenglish", cost: "Gratuito" },
+  { name: "British Council LearnEnglish", area: "Inglês", use: "Atividades por nível para leitura, escuta, gramática e vocabulário.", url: "https://learnenglish.britishcouncil.org/", cost: "Gratuito" },
+  { name: "Duolingo", area: "Inglês", use: "Manter a prática diária de vocabulário e estruturas.", url: "https://www.duolingo.com/", cost: "Plano gratuito e opções pagas" }
+];
+const studyKit = [
+  { name: "Caderno ou fichário", why: "Registrar explicações próprias, resoluções e dúvidas." },
+  { name: "Canetas e lápis", why: "Material básico para anotações e exercícios." },
+  { name: "Régua e materiais de geometria", why: "Úteis quando a atividade exigir construções e medidas." },
+  { name: "Cartões de revisão", why: "Podem ser feitos com papel que você já tem; não é necessário comprar um aplicativo." },
+  { name: "Fones de ouvido", why: "Opcionais, para aulas e atividades de escuta quando o ambiente permitir." }
+];
+
 
 export default function Home() {
   const [data, setData] = useState<AppData>(emptyData);
@@ -302,6 +323,36 @@ export default function Home() {
             <section className={panel}><h2 className="mb-4 font-semibold">Registrar sessão de estudo</h2><form onSubmit={addLog} className="grid gap-3 sm:grid-cols-2"><input required className={input} placeholder="Disciplina" value={logSubject} onChange={event => setLogSubject(event.target.value)} /><input required className={input} placeholder="Assunto estudado" value={logTopic} onChange={event => setLogTopic(event.target.value)} /><input required type="number" min="1" className={input} placeholder="Minutos" value={logMinutes} onChange={event => setLogMinutes(event.target.value)} /><select className={input} value={logConfidence} onChange={event => setLogConfidence(event.target.value)}>{["1", "2", "3", "4", "5"].map(value => <option key={value} value={value}>Domínio percebido: {value}/5</option>)}</select><button className={primary + " sm:col-span-2"}>Registrar sessão</button></form></section>
             <section className={panel}><h2 className="font-semibold">Caderno de estudos</h2><p className="mt-1 text-xs text-slate-500">{data.logs.length} sessões · {minutesStudied} minutos registrados</p>{data.logs.map(item => <div key={item.id} className="mt-3 flex justify-between gap-3 rounded-xl bg-slate-50 p-3"><div><p className="text-sm font-medium">{item.topic}</p><p className="mt-1 text-xs text-slate-500">{item.subject} · {dateLabel(item.date)} · {item.minutes} min · domínio {item.confidence}/5</p></div><button className="text-xs text-rose-600" onClick={() => deleteItem("logs", item.id)}>Excluir</button></div>)}</section>
             <section className={panel}><h2 className="font-semibold">Ciclo de aprendizagem</h2><div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{["Preparar: identificar pré-requisitos", "Compreender: estudar conceitos e exemplos", "Praticar: resolver exercícios", "Revisar: explicar e corrigir erros"].map((item, index) => <div className="rounded-xl bg-slate-50 p-4" key={item}><p className="text-sm font-semibold text-emerald-900">Etapa {index + 1}</p><p className="mt-2 text-xs leading-5 text-slate-600">{item}</p></div>)}</div></section>
+          </div>
+        )}
+
+
+        {ready && active === "Materiais e recursos" && (
+          <div className="space-y-5">
+            <section className={panel}>
+              <h2 className="font-semibold">Biblioteca de aprendizagem</h2>
+              <p className="mt-1 text-sm leading-6 text-slate-500">Recursos para estudar de verdade: aprender um conceito, praticar, conferir erros e revisar. Comece pelo Bernoulli e use estas plataformas como complemento.</p>
+              <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {learningResources.map(resource => <article key={resource.name} className="flex flex-col rounded-xl border border-slate-200 p-4">
+                  <div className="flex items-start justify-between gap-2"><h3 className="font-semibold">{resource.name}</h3><span className="shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-900">{resource.cost}</span></div>
+                  <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{resource.area}</p>
+                  <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">{resource.use}</p>
+                  <a className="mt-4 inline-flex text-sm font-semibold text-emerald-800 underline" href={resource.url} target="_blank" rel="noreferrer">Abrir plataforma</a>
+                </article>)}
+              </div>
+            </section>
+            <section className={panel}>
+              <h2 className="font-semibold">O que vale a pena ter</h2>
+              <p className="mt-1 text-sm text-slate-500">Lista econômica. Não compre tudo automaticamente: aproveite o que já tem e só adquira algo se houver uma necessidade real.</p>
+              <div className="mt-3 space-y-2">{studyKit.map(item => <div key={item.name} className="rounded-xl bg-slate-50 p-3"><p className="text-sm font-semibold">{item.name}</p><p className="mt-1 text-xs leading-5 text-slate-600">{item.why}</p></div>)}</div>
+            </section>
+            <section className={panel}>
+              <h2 className="font-semibold">Onde estudar</h2>
+              <div className="mt-3 grid gap-3 md:grid-cols-3">
+                {[["Em casa","Para estudo concentrado, revisão, leitura e exercícios. Deixe o material da sessão separado e reduza distrações."],["Na escola ou ISMART","Aproveite espaços autorizados, biblioteca, professores e momentos de orientação para tirar dúvidas."],["Biblioteca pública","Boa opção para leitura e estudo em ambiente silencioso. Confira endereço, horários, regras e necessidade de acompanhamento antes de ir."]].map(place => <article key={place[0]} className="rounded-xl bg-slate-50 p-4"><h3 className="font-semibold">{place[0]}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{place[1]}</p></article>)}
+              </div>
+              <p className="mt-3 text-xs text-slate-500">Ainda não há uma busca de bibliotecas e locais próximos integrada. Não vou inventar endereços ou horários.</p>
+            </section>
           </div>
         )}
 
