@@ -46,14 +46,53 @@ export default function TutorChat({ grades, logs, subjects, tasks }: { grades: G
             studyLogs: logs.slice(0, 60),
             subjects: subjects.slice(0, 60),
             tasks: tasks.slice(0, 100),
-            agendaObservations: (() => { try { return JSON.parse(localStorage.getItem("central-estudos-agenda-observations-v1") || "[]").slice(0, 40); } catch { return []; } })()
+            agendaObservations: (() => { try { return JSON.parse(localStorage.getItem("central-estudos-agenda-observations-v1") || "[]").slice(0, 40); } catch { return []; } })(),
+            dailyPlanner: (() => { try { return JSON.parse(localStorage.getItem("central-estudos-daily-book-v1") || "{}"); } catch { return {}; } })()
           }
         })
       });
       const payload = await response.json();
       if (!response.ok || typeof payload.reply !== "string") throw new Error(payload.error || "Não foi possível obter uma resposta.");
-      const postItMatch = payload.reply.match(/\[POSTIT:(yellow|blue|pink|green|purple)\]([\s\S]*?)\[\/POSTIT\]/i);
       let visibleReply = payload.reply;
+      let plannerChanged = false;
+      const addPattern = /\\[AGENDA_ADD:(\\d{4}-\\d{2}-\\d{2})\\]([\\s\\S]*?)\\[\\/AGENDA_ADD\\]/gi;
+      const removePattern = /\\[AGENDA_REMOVE:(\\d{4}-\\d{2}-\\d{2})\\]([\\s\\S]*?)\\[\\/AGENDA_REMOVE\\]/gi;
+      const notePattern = /\\[AGENDA_NOTE:(\\d{4}-\\d{2}-\\d{2})\\]([\\s\\S]*?)\\[\\/AGENDA_NOTE\\]/gi;
+      try {
+        const plannerKey = "central-estudos-daily-book-v1";
+        const auditKey = "central-estudos-agenda-observations-v1";
+        const planner = JSON.parse(localStorage.getItem(plannerKey) || '{"checks":{},"customItems":{}}');
+        const audit = JSON.parse(localStorage.getItem(auditKey) || "[]");
+        for (const match of payload.reply.matchAll(addPattern)) {
+          const day = match[1], title = match[2].trim().slice(0, 180);
+          if (title && day >= "2020-01-01" && day <= "2035-12-31") {
+            planner.customItems ||= {};
+            planner.customItems[day] ||= [];
+            if (!planner.customItems[day].includes(title)) planner.customItems[day].push(title);
+            audit.unshift({id:crypto.randomUUID?.() ?? String(Date.now()),date:day,action:"TutorIA adicionou à agenda",item:title,source:"TutorIA"});
+            plannerChanged = true;
+          }
+        }
+        for (const match of payload.reply.matchAll(removePattern)) {
+          const day = match[1], title = match[2].trim();
+          if (planner.customItems?.[day]?.includes(title)) {
+            planner.customItems[day] = planner.customItems[day].filter((item:string) => item !== title);
+            audit.unshift({id:crypto.randomUUID?.() ?? String(Date.now()),date:day,action:"TutorIA removeu da agenda",item:title,source:"TutorIA"});
+            plannerChanged = true;
+          }
+        }
+        for (const match of payload.reply.matchAll(notePattern)) {
+          const day = match[1], reason = match[2].trim().slice(0, 400);
+          if (reason) audit.unshift({id:crypto.randomUUID?.() ?? String(Date.now()),date:day,action:"justificativa registrada",item:reason,source:"TutorIA"});
+        }
+        if (plannerChanged) {
+          localStorage.setItem(plannerKey, JSON.stringify(planner));
+          window.dispatchEvent(new Event("ce-agenda-ai-change"));
+        }
+        localStorage.setItem(auditKey, JSON.stringify(audit.slice(0, 200)));
+        if (plannerChanged || notePattern.lastIndex) window.dispatchEvent(new Event("ce-agenda-manual-change"));
+      } catch { /* a conversa permanece disponível mesmo se uma ação não puder ser salva */ }
+      const postItMatch = payload.reply.match(/\\[POSTIT:(yellow|blue|pink|green|purple)\\]([\\s\\S]*?)\\[\\/POSTIT\\]/i);
       if (postItMatch?.[2]?.trim()) {
         try {
           const notesKey = "central-estudos-notes-v1";
