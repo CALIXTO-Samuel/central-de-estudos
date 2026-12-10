@@ -52,7 +52,19 @@ export default function TutorChat({ grades, logs, subjects, tasks }: { grades: G
       });
       const payload = await response.json();
       if (!response.ok || typeof payload.reply !== "string") throw new Error(payload.error || "Não foi possível obter uma resposta.");
-      setMessages(current => [...current, { id: crypto.randomUUID?.() ?? String(Date.now()), role: "assistant", text: payload.reply, createdAt: new Date().toISOString() }]);
+      const postItMatch = payload.reply.match(/\[POSTIT:(yellow|blue|pink|green|purple)\]([\s\S]*?)\[\/POSTIT\]/i);
+      let visibleReply = payload.reply;
+      if (postItMatch?.[2]?.trim()) {
+        try {
+          const notesKey = "central-estudos-notes-v1";
+          const currentNotes = JSON.parse(localStorage.getItem(notesKey) || "[]") as Array<{id:string;text:string;color:string;updatedAt:string}>;
+          currentNotes.unshift({ id: crypto.randomUUID?.() ?? String(Date.now()), text: postItMatch[2].trim().slice(0, 500), color: postItMatch[1].toLowerCase(), updatedAt: new Date().toISOString() });
+          localStorage.setItem(notesKey, JSON.stringify(currentNotes.slice(0, 100)));
+          window.dispatchEvent(new Event("ce-ai-sticky-note"));
+          visibleReply = payload.reply.replace(postItMatch[0], "").trim();
+        } catch { /* mantém a resposta mesmo se não for possível salvar o post-it */ }
+      }
+      setMessages(current => [...current, { id: crypto.randomUUID?.() ?? String(Date.now()), role: "assistant", text: visibleReply, createdAt: new Date().toISOString() }]);
       setNotice("Resposta recebida do TutorIA.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Falha de conexão com o TutorIA.";
