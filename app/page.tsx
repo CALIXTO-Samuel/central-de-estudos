@@ -462,6 +462,11 @@ function DailyPlannerBook() {
   useEffect(() => {
     try { const raw = localStorage.getItem(key); if (raw) { const parsed = JSON.parse(raw); setChecks(parsed.checks || {}); setCustomItems(parsed.customItems || {}); } } catch {}
   }, []);
+  useEffect(() => {
+    const refreshPlanner = () => { try { const parsed = JSON.parse(localStorage.getItem(key) || "{}"); setChecks(parsed.checks || {}); setCustomItems(parsed.customItems || {}); } catch {} };
+    window.addEventListener("ce-agenda-ai-change", refreshPlanner);
+    return () => window.removeEventListener("ce-agenda-ai-change", refreshPlanner);
+  }, []);
   useEffect(() => { localStorage.setItem(key, JSON.stringify({ checks, customItems })); }, [checks, customItems]);
   useEffect(() => {
     const timer = window.setInterval(() => setClock(Date.now()), 30000);
