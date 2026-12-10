@@ -200,28 +200,49 @@ export default function Home() {
   }
 
   function exportBackup() {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const payload = {
+      format: "central-de-estudos-backup",
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      data,
+      review: {
+        flashcards: localStorage.getItem("ce-flashcards-v1") ? JSON.parse(localStorage.getItem("ce-flashcards-v1") as string) : [],
+        errorbook: localStorage.getItem("ce-errorbook-v1") ? JSON.parse(localStorage.getItem("ce-errorbook-v1") as string) : []
+      },
+      stickyNotes,
+      theme
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
     link.download = "central-de-estudos-backup.json";
     link.click();
     URL.revokeObjectURL(url);
-    setNotice("Backup exportado.");
+    setNotice("Backup completo exportado.");
   }
 
   async function importBackup(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      const parsed = JSON.parse(await file.text()) as AppData;
-      if (!Array.isArray(parsed.tasks) || !Array.isArray(parsed.subjects) || !Array.isArray(parsed.opportunities) || !Array.isArray(parsed.grades) || !Array.isArray(parsed.logs)) throw new Error("Arquivo inválido");
-      setData(parsed);
-      setNotice("Backup importado.");
+      const parsed = JSON.parse(await file.text()) as AppData & { format?: string; data?: AppData; review?: { flashcards?: unknown[]; errorbook?: unknown[] }; stickyNotes?: StickyNote[]; theme?: "light" | "dark" };
+      const incoming = parsed.data ?? parsed;
+      if (!Array.isArray(incoming.tasks) || !Array.isArray(incoming.subjects) || !Array.isArray(incoming.opportunities) || !Array.isArray(incoming.grades) || !Array.isArray(incoming.logs)) throw new Error("Arquivo inválido");
+      if (!window.confirm("Importar este backup substituirá os registros atuais deste navegador. Deseja continuar?")) return;
+      setData(incoming);
+      if (parsed.review) {
+        localStorage.setItem("ce-flashcards-v1", JSON.stringify(Array.isArray(parsed.review.flashcards) ? parsed.review.flashcards : []));
+        localStorage.setItem("ce-errorbook-v1", JSON.stringify(Array.isArray(parsed.review.errorbook) ? parsed.review.errorbook : []));
+      }
+      if (Array.isArray(parsed.stickyNotes)) setStickyNotes(parsed.stickyNotes);
+      if (parsed.theme === "light" || parsed.theme === "dark") setTheme(parsed.theme);
+      setNotice("Backup importado. Recarregue a seção de revisão se ela já estava aberta.");
     } catch {
-      setNotice("Não foi possível importar esse arquivo.");
+      setNotice("Não foi possível importar esse arquivo. Verifique se é um backup válido da Central de Estudos.");
+    } finally {
+      event.target.value = "";
     }
-    event.target.value = "";
   }
 
   function createReport() {
