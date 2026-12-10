@@ -145,13 +145,15 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  const completedTasks = data.tasks.filter(item => item.done).length;
+  // Durante as férias, escola e ISMART ficam ocultos, sem apagar os registros.
+  const visibleTasks = data.tasks.filter(item => !["escola", "ismart"].includes(item.category.trim().toLowerCase()));
+  const completedTasks = visibleTasks.filter(item => item.done).length;
   const minutesStudied = data.logs.reduce((sum, item) => sum + item.minutes, 0);
   const average = data.grades.length
     ? Math.round(data.grades.reduce((sum, item) => sum + item.score / item.max * 100, 0) / data.grades.length)
     : null;
-  const todayTasks = data.tasks.filter(item => item.date === today());
-  const upcoming = data.tasks.filter(item => !item.done && item.date >= today()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 5);
+  const todayTasks = visibleTasks.filter(item => item.date === today());
+  const upcoming = visibleTasks.filter(item => !item.done && item.date >= today()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 5);
 
   function addTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -228,7 +230,7 @@ export default function Home() {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      const parsed = JSON.parse(await file.text()) as AppData & { format?: string; data?: AppData; review?: { flashcards?: unknown[]; errorbook?: unknown[] }; stickyNotes?: StickyNote[]; theme?: "light" | "dark" };
+      const parsed = JSON.parse(await file.text()) as AppData & { format?: string; data?: AppData; review?: { flashcards?: unknown[]; errorbook?: unknown[] }; stickyNotes?: StickyNote[]; theme?: "light" | "dark"; studyBoard?: unknown[] };
       const incoming = parsed.data ?? parsed;
       if (!Array.isArray(incoming.tasks) || !Array.isArray(incoming.subjects) || !Array.isArray(incoming.opportunities) || !Array.isArray(incoming.grades) || !Array.isArray(incoming.logs)) throw new Error("Arquivo inválido");
       if (!window.confirm("Importar este backup substituirá os registros atuais deste navegador. Deseja continuar?")) return;
@@ -241,7 +243,7 @@ export default function Home() {
       if (Array.isArray(parsed.studyBoard)) localStorage.setItem("central-estudos-board-v3", JSON.stringify(parsed.studyBoard));
       window.dispatchEvent(new Event("ce-backup-imported"));
       if (parsed.theme === "light" || parsed.theme === "dark") setTheme(parsed.theme);
-      setNotice("Backup importado. Recarregue a seção de revisão se ela já estava aberta.");
+      setNotice("Backup importado. Os módulos atualizarão seus dados ao serem abertos.");
     } catch {
       setNotice("Não foi possível importar esse arquivo. Verifique se é um backup válido da Central de Estudos.");
     } finally {
@@ -255,7 +257,7 @@ export default function Home() {
       dateLabel(today()),
       "",
       "TAREFAS",
-      ...data.tasks.map(item => (item.done ? "[x] " : "[ ] ") + item.title + " — " + item.category + " — " + dateLabel(item.date)),
+      ...visibleTasks.map(item => (item.done ? "[x] " : "[ ] ") + item.title + " — " + item.category + " — " + dateLabel(item.date)),
       "",
       "SESSÕES DE ESTUDO",
       ...data.logs.map(item => item.subject + " — " + item.topic + " — " + item.minutes + " min — domínio " + item.confidence + "/5"),
@@ -285,7 +287,7 @@ export default function Home() {
     setData(current => ({ ...current, opportunities: current.opportunities.map(item => item.id === id ? { ...item, status } : item) }));
   }
 
-  const filteredTasks = data.tasks.filter(item => (item.title + " " + item.category).toLowerCase().includes(search.toLowerCase()));
+  const filteredTasks = visibleTasks.filter(item => (item.title + " " + item.category).toLowerCase().includes(search.toLowerCase()));
   const filteredSubjects = data.subjects.filter(item => (item.name + " " + item.chapter + " " + item.unit).toLowerCase().includes(search.toLowerCase()));
   const filteredOpportunities = data.opportunities.filter(item => (item.name + " " + item.type).toLowerCase().includes(search.toLowerCase()));
 
@@ -421,7 +423,7 @@ export default function Home() {
 
         {ready && active === "Revisão inteligente" && <ReviewStudio />}
 
-        {ready && active === "Tutor IA" && <TutorChat />}
+        {ready && active === "Tutor IA" && <TutorChat grades={data.grades} logs={data.logs} subjects={data.subjects} />}
 
         {ready && active === "Configurações" && (
           <div className="space-y-5">
@@ -448,16 +450,22 @@ function DailyPlannerBook() {
     try { const raw = localStorage.getItem(key); if (raw) { const parsed = JSON.parse(raw); setChecks(parsed.checks || {}); setCustomItems(parsed.customItems || {}); } } catch {}
   }, []);
   useEffect(() => { localStorage.setItem(key, JSON.stringify({ checks, customItems })); }, [checks, customItems]);
-  // Modo férias: nenhuma rotina antiga é inserida automaticamente.
-  // O estudante cadastra somente compromissos confirmados para cada data.
-  const fixed: string[] = [];
+  // Modo férias: apenas escola e ISMART são suspensos.
+  // CCAA, natação e vôlei permanecem nos dias e horários habituais.
+  const weekday = new Date(date + "T12:00:00").getDay();
+  const fixed = [
+    ...(weekday === 1 || weekday === 3 ? ["12:35–16:00 · CCAA"] : []),
+    ...(weekday === 2 || weekday === 4 ? ["17:00–17:45 · Natação"] : []),
+    ...(weekday === 5 ? ["15:30–16:50 · Vôlei"] : []),
+    ...(weekday === 6 ? ["08:00–09:30 · Vôlei"] : [])
+  ];
   const items = [...fixed, ...(customItems[date] || [])];
   const done = items.filter(item => checks[date + "|" + item]).length;
   const changeDay = (amount: number) => { const d = new Date(date + "T12:00:00"); d.setDate(d.getDate() + amount); setDate(d.toISOString().slice(0,10)); };
   function add(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (!custom.trim()) return; setCustomItems(current => ({ ...current, [date]: [...(current[date] || []), custom.trim()] })); setCustom(""); }
   return <section className="overflow-hidden rounded-2xl border border-slate-200 bg-[#f4efe5] shadow-sm dark:border-slate-700 dark:bg-slate-900">
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-900/10 bg-[#e8ddc9] px-5 py-4 dark:bg-slate-800">
-      <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-900/60 dark:text-amber-200/70">Planner pessoal</p><h2 className="text-xl font-semibold text-slate-800 dark:text-white">Agenda diária</h2><p className="text-xs text-slate-600 dark:text-slate-300">Modo férias: adicione apenas atividades e compromissos que realmente pretende cumprir.</p></div>
+      <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-900/60 dark:text-amber-200/70">Planner pessoal</p><h2 className="text-xl font-semibold text-slate-800 dark:text-white">Agenda diária</h2><p className="text-xs text-slate-600 dark:text-slate-300">Modo férias: escola e ISMART suspensos; CCAA, natação e vôlei continuam.</p></div>
       <div className="flex items-center gap-2"><button type="button" onClick={() => changeDay(-1)} className="rounded-lg border border-slate-300 bg-white/70 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700">←</button><input aria-label="Escolher dia" type="date" value={date} onChange={e => setDate(e.target.value)} className="rounded-lg border border-slate-300 bg-white/80 px-2 py-2 text-sm text-slate-800 dark:border-slate-600 dark:bg-slate-700 dark:text-white"/><button type="button" onClick={() => changeDay(1)} className="rounded-lg border border-slate-300 bg-white/70 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700">→</button></div>
     </header>
     <div className="grid gap-0 md:grid-cols-[minmax(0,1fr)_220px]">
@@ -472,5 +480,5 @@ function DailyPlannerBook() {
 }
 
 function Routine() {
-  return <section className={panel}><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Planejamento em modo férias</h2><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">Ativo</span></div><p className="mt-2 text-sm leading-6 text-slate-600">A rotina do período letivo está suspensa. Nenhum horário antigo de escola, CCAA, ISMART, natação ou vôlei será inserido automaticamente na agenda.</p><p className="mt-2 text-sm leading-6 text-slate-600">Quando o calendário escolar for enviado, esta área poderá ser atualizada com as datas oficiais e os compromissos que continuarem válidos. Até lá, cadastre somente atividades confirmadas para as férias.</p></section>;
+  return <section className={panel}><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Planejamento em modo férias</h2><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">Ativo</span></div><p className="mt-2 text-sm leading-6 text-slate-600">Durante as férias, somente os compromissos da escola e do ISMART ficam suspensos. CCAA, natação, vôlei e demais atividades pessoais continuam na agenda.</p><p className="mt-2 text-sm leading-6 text-slate-600">Quando o calendário escolar for enviado, a agenda será atualizada com as datas oficiais da escola e do ISMART, sem alterar os outros compromissos.</p></section>;
 }
