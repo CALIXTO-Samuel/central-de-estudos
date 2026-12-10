@@ -47,7 +47,8 @@ export default function TutorChat({ grades, logs, subjects, tasks }: { grades: G
             subjects: subjects.slice(0, 60),
             tasks: tasks.slice(0, 100),
             agendaObservations: (() => { try { return JSON.parse(localStorage.getItem("central-estudos-agenda-observations-v1") || "[]").slice(0, 40); } catch { return []; } })(),
-            dailyPlanner: (() => { try { return JSON.parse(localStorage.getItem("central-estudos-daily-book-v1") || "{}"); } catch { return {}; } })()
+            dailyPlanner: (() => { try { return JSON.parse(localStorage.getItem("central-estudos-daily-book-v1") || "{}"); } catch { return {}; } })(),
+            currentDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
           }
         })
       });
@@ -104,7 +105,7 @@ export default function TutorChat({ grades, logs, subjects, tasks }: { grades: G
           currentNotes.unshift({ id: crypto.randomUUID?.() ?? String(Date.now()), text: postItMatch[2].trim().slice(0, 500), color: postItMatch[1].toLowerCase(), updatedAt: new Date().toISOString() });
           localStorage.setItem(notesKey, JSON.stringify(currentNotes.slice(0, 100)));
           window.dispatchEvent(new Event("ce-ai-sticky-note"));
-          visibleReply = payload.reply.replace(postItMatch[0], "").trim();
+          visibleReply = visibleReply.replace(postItMatch[0], "").trim();
         } catch { /* mantém a resposta mesmo se não for possível salvar o post-it */ }
       }
       setMessages(current => [...current, { id: crypto.randomUUID?.() ?? String(Date.now()), role: "assistant", text: visibleReply, createdAt: new Date().toISOString() }]);
