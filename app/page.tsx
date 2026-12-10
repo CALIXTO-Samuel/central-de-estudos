@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
 import StudyBoard from "@/components/StudyBoard";
 import TutorChat from "@/components/TutorChat";
+import ReviewStudio from "@/components/ReviewStudio";
 
 type Task = { id: string; title: string; date: string; time: string; category: string; priority: string; done: boolean; notes: string };
 type Subject = { id: string; name: string; unit: string; chapter: string; pages: string; status: string; notes: string };
@@ -39,7 +40,7 @@ const defaultOpportunities: Opportunity[] = [
   { id: "bemyeyes", name: "Be My Eyes — conhecer o projeto", type: "Voluntariado", priority: "Baixa", status: "Monitorar", deadline: "", eligibility: "Somente conhecer; verificar a idade mínima oficial antes de qualquer cadastro.", source: "https://www.bemyeyes.com", notes: "Não realizar cadastro ou participação antes de cumprir os termos de idade." },
   { id: "debate", name: "Simulação / debate", type: "Debate", priority: "Alta", status: "Prevista", deadline: "2027-05-01", eligibility: "Participação prevista para maio de 2027.", source: "", notes: "Registrar preparação e participação." }
 ];
-const tabs = ["Início", "Quadro inteligente", "Agenda", "9º ano · Bernoulli", "Centro de estudos", "Materiais e recursos", "Vestibulinhos", "Oportunidades", "Notas", "Relatórios", "Tutor IA", "Configurações"];
+const tabs = ["Início", "Quadro inteligente", "Agenda", "9º ano · Bernoulli", "Centro de estudos", "Revisão inteligente", "Materiais e recursos", "Vestibulinhos", "Oportunidades", "Notas", "Relatórios", "Tutor IA", "Configurações"];
 const panel = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
 const input = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-700";
 const primary = "rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-900";
@@ -392,6 +393,8 @@ export default function Home() {
             opportunities: data.opportunities.filter(item => item.status === "Monitorar" || item.status === "Prevista").length
           }} />
         )}
+
+        {ready && active === "Revisão inteligente" && <ReviewStudio />}
 
         {ready && active === "Tutor IA" && <TutorChat />}
 
