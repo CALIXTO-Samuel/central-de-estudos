@@ -56,9 +56,9 @@ export default function TutorChat({ grades, logs, subjects, tasks }: { grades: G
       let visibleReply = payload.reply;
       let plannerChanged = false;
       let auditChanged = false;
-      const addPattern = /\\[AGENDA_ADD:(\\d{4}-\\d{2}-\\d{2})\\]([\\s\\S]*?)\\[\\/AGENDA_ADD\\]/gi;
-      const removePattern = /\\[AGENDA_REMOVE:(\\d{4}-\\d{2}-\\d{2})\\]([\\s\\S]*?)\\[\\/AGENDA_REMOVE\\]/gi;
-      const notePattern = /\\[AGENDA_NOTE:(\\d{4}-\\d{2}-\\d{2})\\]([\\s\\S]*?)\\[\\/AGENDA_NOTE\\]/gi;
+      const addPattern = /\[AGENDA_ADD:(\d{4}-\d{2}-\d{2})\]([\s\S]*?)\[\/AGENDA_ADD\]/gi;
+      const removePattern = /\[AGENDA_REMOVE:(\d{4}-\d{2}-\d{2})\]([\s\S]*?)\[\/AGENDA_REMOVE\]/gi;
+      const notePattern = /\[AGENDA_NOTE:(\d{4}-\d{2}-\d{2})\]([\s\S]*?)\[\/AGENDA_NOTE\]/gi;
       try {
         const plannerKey = "central-estudos-daily-book-v1";
         const auditKey = "central-estudos-agenda-observations-v1";
@@ -72,6 +72,7 @@ export default function TutorChat({ grades, logs, subjects, tasks }: { grades: G
             if (!planner.customItems[day].includes(title)) planner.customItems[day].push(title);
             audit.unshift({id:crypto.randomUUID?.() ?? String(Date.now()),date:day,action:"TutorIA adicionou à agenda",item:title,source:"TutorIA"});
             plannerChanged = true;
+            auditChanged = true;
           }
         }
         for (const match of payload.reply.matchAll(removePattern)) {
@@ -80,11 +81,12 @@ export default function TutorChat({ grades, logs, subjects, tasks }: { grades: G
             planner.customItems[day] = planner.customItems[day].filter((item:string) => item !== title);
             audit.unshift({id:crypto.randomUUID?.() ?? String(Date.now()),date:day,action:"TutorIA removeu da agenda",item:title,source:"TutorIA"});
             plannerChanged = true;
+            auditChanged = true;
           }
         }
         for (const match of payload.reply.matchAll(notePattern)) {
           const day = match[1], reason = match[2].trim().slice(0, 400);
-          if (reason) audit.unshift({id:crypto.randomUUID?.() ?? String(Date.now()),date:day,action:"justificativa registrada",item:reason,source:"TutorIA"});
+          if (reason) { audit.unshift({id:crypto.randomUUID?.() ?? String(Date.now()),date:day,action:"justificativa registrada",item:reason,source:"TutorIA"}); auditChanged = true; }
         }
         if (plannerChanged) {
           localStorage.setItem(plannerKey, JSON.stringify(planner));
@@ -94,7 +96,7 @@ export default function TutorChat({ grades, logs, subjects, tasks }: { grades: G
         if (plannerChanged || auditChanged) window.dispatchEvent(new Event("ce-agenda-manual-change"));
         visibleReply = visibleReply.replace(addPattern, "").replace(removePattern, "").replace(notePattern, "").trim();
       } catch { /* a conversa permanece disponível mesmo se uma ação não puder ser salva */ }
-      const postItMatch = payload.reply.match(/\\[POSTIT:(yellow|blue|pink|green|purple)\\]([\\s\\S]*?)\\[\\/POSTIT\\]/i);
+      const postItMatch = payload.reply.match(/\[POSTIT:(yellow|blue|pink|green|purple)\]([\s\S]*?)\[\/POSTIT\]/i);
       if (postItMatch?.[2]?.trim()) {
         try {
           const notesKey = "central-estudos-notes-v1";
