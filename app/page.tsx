@@ -7,7 +7,7 @@ import TutorChat from "@/components/TutorChat";
 type Task = { id: string; title: string; date: string; time: string; category: string; priority: string; done: boolean; notes: string };
 type Subject = { id: string; name: string; unit: string; chapter: string; pages: string; status: string; notes: string };
 type Opportunity = { id: string; name: string; type: string; priority: string; status: string; deadline: string; eligibility: string; source: string; notes: string };
-type Grade = { id: string; subject: string; assessment: string; score: number; max: number; date: string };
+type Grade = { id: string; institution?: string; subject: string; assessment: string; score: number; max: number; passingScore?: number; date: string };
 type StudyLog = { id: string; subject: string; topic: string; minutes: number; confidence: number; date: string };
 type StickyNote = { id: string; text: string; color: string; updatedAt: string };
 type AppData = { tasks: Task[]; subjects: Subject[]; opportunities: Opportunity[]; grades: Grade[]; logs: StudyLog[] };
@@ -82,10 +82,12 @@ export default function Home() {
   const [subjectUnit, setSubjectUnit] = useState("");
   const [subjectChapter, setSubjectChapter] = useState("");
   const [subjectPages, setSubjectPages] = useState("");
+  const [gradeInstitution, setGradeInstitution] = useState("Escola");
   const [gradeSubject, setGradeSubject] = useState("");
   const [gradeName, setGradeName] = useState("");
   const [gradeScore, setGradeScore] = useState("");
   const [gradeMax, setGradeMax] = useState("10");
+  const [gradePassing, setGradePassing] = useState("6");
   const [logSubject, setLogSubject] = useState("");
   const [logTopic, setLogTopic] = useState("");
   const [logMinutes, setLogMinutes] = useState("30");
@@ -174,8 +176,9 @@ export default function Home() {
     event.preventDefault();
     const score = Number(gradeScore);
     const max = Number(gradeMax);
-    if (!gradeSubject.trim() || !gradeName.trim() || !Number.isFinite(score) || !Number.isFinite(max) || max <= 0 || score < 0 || score > max) return;
-    const grade: Grade = { id: makeId(), subject: gradeSubject.trim(), assessment: gradeName.trim(), score, max, date: today() };
+    const passingScore = Number(gradePassing);
+    if (!gradeName.trim() || !Number.isFinite(score) || !Number.isFinite(max) || !Number.isFinite(passingScore) || max <= 0 || score < 0 || score > max || passingScore < 0 || passingScore > max) return;
+    const grade: Grade = { id: makeId(), institution: gradeInstitution, subject: gradeSubject.trim(), assessment: gradeName.trim(), score, max, passingScore, date: today() };
     setData(current => ({ ...current, grades: [grade, ...current.grades] }));
     setGradeName("");
     setGradeScore("");
@@ -232,7 +235,7 @@ export default function Home() {
       ...data.logs.map(item => item.subject + " — " + item.topic + " — " + item.minutes + " min — domínio " + item.confidence + "/5"),
       "",
       "AVALIAÇÕES",
-      ...data.grades.map(item => item.subject + " — " + item.assessment + ": " + item.score + "/" + item.max),
+      ...data.grades.map(item => (item.institution || "Instituição não informada") + " — " + (item.subject ? item.subject + " — " : "") + item.assessment + ": " + item.score + "/" + item.max + (item.passingScore !== undefined ? " — média mínima " + item.passingScore : "")),
       "",
       "OPORTUNIDADES",
       ...data.opportunities.map(item => item.name + " — " + item.status)
@@ -372,8 +375,8 @@ export default function Home() {
 
         {ready && active === "Notas" && (
           <div className="space-y-5">
-            <section className={panel}><h2 className="mb-4 font-semibold">Registrar avaliação</h2><form onSubmit={addGrade} className="grid gap-3 sm:grid-cols-2"><input required className={input} placeholder="Disciplina" value={gradeSubject} onChange={event => setGradeSubject(event.target.value)} /><input required className={input} placeholder="Nome da avaliação" value={gradeName} onChange={event => setGradeName(event.target.value)} /><input required type="number" min="0" step="any" className={input} placeholder="Nota obtida" value={gradeScore} onChange={event => setGradeScore(event.target.value)} /><input required type="number" min="0.01" step="any" className={input} placeholder="Nota máxima" value={gradeMax} onChange={event => setGradeMax(event.target.value)} /><button className={primary + " sm:col-span-2"}>Salvar avaliação</button></form></section>
-            <section className={panel}><h2 className="font-semibold">Desempenho</h2><p className="mt-2 text-3xl font-semibold">{average === null ? "—" : average + "%"}</p><p className="text-xs text-slate-500">Média simples percentual dos registros; não representa a média oficial da escola.</p>{data.grades.map(item => <div key={item.id} className="mt-3 flex justify-between rounded-xl bg-slate-50 p-3"><div><p className="text-sm font-medium">{item.subject} · {item.assessment}</p><p className="text-xs text-slate-500">{dateLabel(item.date)}</p></div><div className="flex items-center gap-3"><span className="text-sm font-semibold">{item.score}/{item.max}</span><button className="text-xs text-rose-600" onClick={() => deleteItem("grades", item.id)}>Excluir</button></div></div>)}</section>
+            <section className={panel}><h2 className="mb-2 font-semibold">Registrar avaliação</h2><p className="mb-4 text-xs text-slate-500">Identifique a instituição, o formato da avaliação e a escala de notas. A matéria é opcional para provas gerais.</p><form onSubmit={addGrade} className="grid gap-3 sm:grid-cols-2"><select aria-label="Instituição" className={input} value={gradeInstitution} onChange={event => setGradeInstitution(event.target.value)}>{["Escola", "CCAA", "ISMART", "Outra instituição"].map(item => <option key={item}>{item}</option>)}</select><input className={input} placeholder="Matéria (opcional)" value={gradeSubject} onChange={event => setGradeSubject(event.target.value)} /><input required className={input + " sm:col-span-2"} placeholder="Tipo ou nome da avaliação (ex.: prova escrita, prova única)" value={gradeName} onChange={event => setGradeName(event.target.value)} /><label className="text-xs text-slate-500">Nota obtida<input required type="number" min="0" step="any" className={input + " mt-1"} placeholder="Ex.: 68" value={gradeScore} onChange={event => setGradeScore(event.target.value)} /></label><label className="text-xs text-slate-500">Nota máxima<input required type="number" min="0.01" step="any" className={input + " mt-1"} placeholder="Ex.: 100" value={gradeMax} onChange={event => setGradeMax(event.target.value)} /></label><label className="text-xs text-slate-500">Média mínima para aprovação<input required type="number" min="0" step="any" className={input + " mt-1"} placeholder="Ex.: 60" value={gradePassing} onChange={event => setGradePassing(event.target.value)} /></label><div className="flex items-end text-xs text-slate-500">A média mínima usa a mesma escala da nota máxima.</div><button className={primary + " sm:col-span-2"}>Salvar avaliação</button></form></section>
+            <section className={panel}><h2 className="font-semibold">Desempenho</h2><p className="mt-2 text-3xl font-semibold">{average === null ? "—" : average + "%"}</p><p className="text-xs text-slate-500">Média simples percentual dos registros; não representa a média oficial da escola.</p>{data.grades.map(item => <div key={item.id} className="mt-3 flex justify-between rounded-xl bg-slate-50 p-3"><div><p className="text-sm font-medium">{item.institution || "Instituição não informada"}{item.subject ? " · " + item.subject : ""} · {item.assessment}</p><p className="text-xs text-slate-500">{dateLabel(item.date)}{item.passingScore !== undefined ? " · média mínima: " + item.passingScore + "/" + item.max : ""}</p></div><div className="flex items-center gap-3"><span className="text-sm font-semibold">{item.score}/{item.max}{item.passingScore !== undefined ? (item.score >= item.passingScore ? " · Atingida" : " · Abaixo") : ""}</span><button className="text-xs text-rose-600" onClick={() => deleteItem("grades", item.id)}>Excluir</button></div></div>)}</section>
           </div>
         )}
 
