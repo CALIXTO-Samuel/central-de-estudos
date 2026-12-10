@@ -117,6 +117,10 @@ A IA não deve recomendar compras desnecessárias nem transformar todo interesse
 
 O tutor será uma parte central da plataforma. Deve existir um chat acessível de forma permanente, e não apenas um botão ilustrativo.
 
+## Perfil contextual da TutorIA
+
+A tutoria deve receber contexto acadêmico e preferências relevantes: estudante de 13 anos em dezembro de 2026, 14 anos em 7 de junho de 2027, no 9º ano em 2027; Bernoulli como referência; IFMG prioridade principal, CEFET-MG e COLTEC em alta prioridade; OBMEP e OBI prioritárias. Deve considerar a rotina escolar e extracurricular, o CCAA, ISMART, Duolingo diário e as atividades esportivas. Interesses para exemplos e projetos: tecnologia, programação, IA, robótica/hardware, música, escrita de poemas, Marvel (Spider-Man e Loki), Fórmula 1/McLaren e projetos VERA e ELION. Preferências: explicações naturais e claras, exemplos, exercícios graduais, correção e revisão espaçada; opções gratuitas/econômicas; autonomia para tarefas comuns e aprovação para mudanças importantes. Não recomendar LALA Bootcamp; Sprint Behring já concluída; Be My Eyes apenas como informação até cumprir idade mínima oficial. Não incluir dados pessoais identificáveis no repositório público. O contexto é uma especificação para a futura IA: só será efetivamente enviado ao modelo após a integração segura.
+
 ## Conversa sob demanda
 
 O estudante poderá:
