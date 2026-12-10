@@ -9,8 +9,8 @@
 - Base path configurado para `/central-de-estudos`.
 - Dados armazenados no navegador por localStorage.
 - Backup JSON com exportação e importação.
-- Sem Supabase, banco remoto, autenticação ou servidor.
-- Tutor IA sinalizado como integração futura; nenhuma chave de API é exposta no site.
+- Dados locais em localStorage; sem Supabase, banco remoto ou autenticação.
+- Worker Groq inicial criado, mas ainda precisa ser publicado e protegido antes do uso público. Nenhuma chave de API é exposta no site.
 
 ## Funcionalidades presentes
 
@@ -31,7 +31,7 @@
 - Os registros ficam no navegador e não são sincronizados entre dispositivos.
 - Qualquer pessoa que utilize o mesmo perfil do navegador no mesmo Mac poderá ver os registros locais.
 - Não inserir senhas, documentos ou dados sensíveis.
-- A interface do tutor tem uma integração de backend opcional, mas o Worker ainda não está publicado nem protegido com autenticação. Não está pronto para uso público com dados pessoais.
+- A interface do tutor envia contexto acadêmico (notas, sessões e conteúdos) ao Worker quando configurado. O Worker ainda não está publicado nem protegido com autenticação; não habilitar em produção pública antes de adicionar controles de acesso e limites.
 - Ainda não há upload e leitura de PDFs/fotos, notificações ou planejador automático de horários.
 - Datas e regras de oportunidades devem ser confirmadas em fontes oficiais.
 
