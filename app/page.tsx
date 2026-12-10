@@ -288,7 +288,7 @@ export default function Home() {
 
         {ready && active === "Início" && (
           <div className="space-y-6">
-            <section className="rounded-2xl bg-emerald-900 p-6 text-white sm:p-8"><p className="text-xs font-semibold uppercase tracking-widest text-emerald-200">Painel acadêmico</p><h2 className="mt-2 text-3xl font-semibold">Aprender com direção.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-emerald-100">Sua rotina, seus estudos e seus próximos objetivos em um só lugar.</p></section>
+            <section className="rounded-2xl bg-emerald-900 p-6 text-white sm:p-8"><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs font-semibold uppercase tracking-widest text-emerald-200">Painel acadêmico</p><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium">Modo férias · calendário escolar pendente</span></div><h2 className="mt-2 text-3xl font-semibold">Aprender com direção.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-emerald-100">Sua rotina, seus estudos e seus próximos objetivos em um só lugar. A agenda não presume horários do período letivo enquanto o calendário não for cadastrado.</p></section>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {[["Tarefas concluídas", completedTasks + "/" + data.tasks.length], ["Tarefas de hoje", String(todayTasks.length)], ["Tempo estudado", Math.floor(minutesStudied / 60) + "h " + minutesStudied % 60 + "min"], ["Média simples", average === null ? "—" : average + "%"]].map(item => <div className={panel} key={item[0]}><p className="text-xs text-slate-500">{item[0]}</p><p className="mt-2 text-2xl font-semibold text-slate-900">{item[1]}</p></div>)}
             </div>
@@ -420,27 +420,22 @@ function DailyPlannerBook() {
     try { const raw = localStorage.getItem(key); if (raw) { const parsed = JSON.parse(raw); setChecks(parsed.checks || {}); setCustomItems(parsed.customItems || {}); } } catch {}
   }, []);
   useEffect(() => { localStorage.setItem(key, JSON.stringify({ checks, customItems })); }, [checks, customItems]);
-  const day = new Date(date + "T12:00:00").getDay();
-  const fixed: string[] = ["Duolingo"];
-  if (day >= 1 && day <= 5) fixed.push("Escola", "ISMART — 1 hora", "Demandas escolares — 30 min");
-  if (day === 1 || day === 3) fixed.push("CCAA");
-  if (day === 2 || day === 4) fixed.push("Natação");
-  if (day === 5 || day === 6) fixed.push("Vôlei");
-  if (day === 1 || day === 3 || day === 6) fixed.push("Esteira — 30 min");
-  fixed.push("Bernoulli / revisão", "Khan Academy (se planejado)");
+  // Modo férias: nenhuma rotina antiga é inserida automaticamente.
+  // O estudante cadastra somente compromissos confirmados para cada data.
+  const fixed: string[] = [];
   const items = [...fixed, ...(customItems[date] || [])];
   const done = items.filter(item => checks[date + "|" + item]).length;
   const changeDay = (amount: number) => { const d = new Date(date + "T12:00:00"); d.setDate(d.getDate() + amount); setDate(d.toISOString().slice(0,10)); };
   function add(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (!custom.trim()) return; setCustomItems(current => ({ ...current, [date]: [...(current[date] || []), custom.trim()] })); setCustom(""); }
   return <section className="overflow-hidden rounded-2xl border border-slate-200 bg-[#f4efe5] shadow-sm dark:border-slate-700 dark:bg-slate-900">
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-900/10 bg-[#e8ddc9] px-5 py-4 dark:bg-slate-800">
-      <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-900/60 dark:text-amber-200/70">Planner pessoal</p><h2 className="text-xl font-semibold text-slate-800 dark:text-white">Agenda diária</h2><p className="text-xs text-slate-600 dark:text-slate-300">Um livrinho para acompanhar cada dia.</p></div>
+      <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-900/60 dark:text-amber-200/70">Planner pessoal</p><h2 className="text-xl font-semibold text-slate-800 dark:text-white">Agenda diária</h2><p className="text-xs text-slate-600 dark:text-slate-300">Modo férias: adicione apenas atividades e compromissos que realmente pretende cumprir.</p></div>
       <div className="flex items-center gap-2"><button type="button" onClick={() => changeDay(-1)} className="rounded-lg border border-slate-300 bg-white/70 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700">←</button><input aria-label="Escolher dia" type="date" value={date} onChange={e => setDate(e.target.value)} className="rounded-lg border border-slate-300 bg-white/80 px-2 py-2 text-sm text-slate-800 dark:border-slate-600 dark:bg-slate-700 dark:text-white"/><button type="button" onClick={() => changeDay(1)} className="rounded-lg border border-slate-300 bg-white/70 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700">→</button></div>
     </header>
     <div className="grid gap-0 md:grid-cols-[minmax(0,1fr)_220px]">
       <div className="border-r border-amber-900/10 p-5">
         <div className="mb-4 flex items-center justify-between"><h3 className="font-semibold text-slate-800 dark:text-white">{new Date(date + "T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</h3><span className="text-xs text-slate-500">{done}/{items.length} feitos</span></div>
-        <div className="space-y-2">{items.map((item,index) => <label key={date + item + index} className="flex cursor-pointer items-center gap-3 rounded-xl border border-amber-900/10 bg-white/65 p-3 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"><input type="checkbox" checked={!!checks[date + "|" + item]} onChange={e => setChecks(current => ({ ...current, [date + "|" + item]: e.target.checked }))}/><span className={checks[date + "|" + item] ? "text-slate-400 line-through" : ""}>{item}</span><span className="ml-auto text-[10px] text-slate-400">{index < fixed.length ? "Rotina" : "Extra"}</span></label>)}</div>
+        <div className="space-y-2">{items.map((item,index) => <label key={date + item + index} className="flex cursor-pointer items-center gap-3 rounded-xl border border-amber-900/10 bg-white/65 p-3 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"><input type="checkbox" checked={!!checks[date + "|" + item]} onChange={e => setChecks(current => ({ ...current, [date + "|" + item]: e.target.checked }))}/><span className={checks[date + "|" + item] ? "text-slate-400 line-through" : ""}>{item}</span><span className="ml-auto text-[10px] text-slate-400">{index < fixed.length ? "Fixo" : "Planejado"}</span></label>)}</div>
         <form onSubmit={add} className="mt-4 flex gap-2"><input value={custom} onChange={e => setCustom(e.target.value)} placeholder="Adicionar tarefa, ferramenta ou atividade..." className="min-w-0 flex-1 rounded-xl border border-amber-900/15 bg-white/80 px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-white"/><button className="rounded-xl bg-emerald-800 px-3 py-2 text-sm font-semibold text-white">Adicionar</button></form>
       </div>
       <aside className="bg-[#eee5d6] p-5 dark:bg-slate-800/70"><p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Progresso do dia</p><p className="mt-2 text-3xl font-semibold text-slate-800 dark:text-white">{items.length ? Math.round(done/items.length*100) : 0}%</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-300 dark:bg-slate-700"><div className="h-full rounded-full bg-emerald-700" style={{width: (items.length ? done/items.length*100 : 0) + "%"}}/></div><p className="mt-4 text-xs leading-5 text-slate-600 dark:text-slate-300">Marque cada item quando terminar. As listas e marcações ficam salvas neste navegador, separadas por data.</p><button type="button" onClick={() => setDate(today())} className="mt-4 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium dark:border-slate-600">Voltar para hoje</button></aside>
@@ -449,14 +444,5 @@ function DailyPlannerBook() {
 }
 
 function Routine() {
-  const rows = [
-    ["Segunda", "07:00–12:35 Escola · 12:35–16:00 CCAA · 1h ISMART · corrida 30min"],
-    ["Terça", "07:00–12:35 Escola · 1h ISMART · 17:00–17:45 Natação"],
-    ["Quarta", "07:00–12:35 Escola · 12:35–16:00 CCAA · 1h ISMART · corrida 30min"],
-    ["Quinta", "07:00–12:35 Escola · 1h ISMART · 17:00–17:45 Natação"],
-    ["Sexta", "07:00–12:35 Escola · 1h ISMART · 15:30–16:50 Vôlei"],
-    ["Sábado", "08:00–09:30 Vôlei · corrida 30min, preferencialmente à tarde"],
-    ["Todos os dias", "Duolingo obrigatório · 30min para demandas escolares nos dias letivos"]
-  ];
-  return <section className={panel}><h2 className="font-semibold">Rotina conhecida</h2><div className="mt-3 space-y-2">{rows.map(row => <div key={row[0]} className="grid gap-1 rounded-xl bg-slate-50 p-3 sm:grid-cols-[110px_1fr]"><span className="text-xs font-semibold">{row[0]}</span><span className="text-xs leading-5 text-slate-600">{row[1]}</span></div>)}</div><p className="mt-3 text-xs leading-5 text-slate-400">Horários flexíveis devem respeitar refeições, deslocamentos e descanso. Esta é a rotina de referência, não um calendário automático.</p></section>;
+  return <section className={panel}><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Planejamento em modo férias</h2><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">Ativo</span></div><p className="mt-2 text-sm leading-6 text-slate-600">A rotina do período letivo está suspensa. Nenhum horário antigo de escola, CCAA, ISMART, natação ou vôlei será inserido automaticamente na agenda.</p><p className="mt-2 text-sm leading-6 text-slate-600">Quando o calendário escolar for enviado, esta área poderá ser atualizada com as datas oficiais e os compromissos que continuarem válidos. Até lá, cadastre somente atividades confirmadas para as férias.</p></section>;
 }
