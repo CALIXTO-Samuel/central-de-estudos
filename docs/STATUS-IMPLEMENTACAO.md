@@ -1,6 +1,6 @@
 # Status de implementação — Central de Estudos
 
-Última atualização: 10 de dezembro de 2026.
+Última atualização: 10 de dezembro de 2026.\n\n## Atualização desta etapa\n\n- Revisão inteligente com cartões e caderno de erros em armazenamento local.\n- Backup v2 inclui dados principais, revisão, post-its, tema e quadro inteligente; importação mantém compatibilidade com backups antigos e pede confirmação antes de substituir registros.\n- Next.js atualizado para a linha 15.5.29 para corrigir alertas conhecidos da versão 15.3.8; build e auditoria precisam ser executados nesta revisão.\n- O sistema ainda não tem login, banco remoto, ferramentas da TutorIA nem execução em segundo plano.
 
 ## Arquitetura atual
 
@@ -9,8 +9,8 @@
 - Base path configurado para `/central-de-estudos`.
 - Dados armazenados no navegador por localStorage.
 - Backup JSON com exportação e importação.
-- Sem Supabase, banco remoto, autenticação ou servidor.
-- Tutor IA sinalizado como integração futura; nenhuma chave de API é exposta no site.
+- Dados locais em localStorage; sem Supabase, banco remoto ou autenticação.
+- Worker Groq inicial criado, mas ainda precisa ser publicado e protegido antes do uso público. Nenhuma chave de API é exposta no site.
 
 ## Funcionalidades presentes
 
@@ -31,8 +31,8 @@
 - Os registros ficam no navegador e não são sincronizados entre dispositivos.
 - Qualquer pessoa que utilize o mesmo perfil do navegador no mesmo Mac poderá ver os registros locais.
 - Não inserir senhas, documentos ou dados sensíveis.
-- O tutor IA ainda não está conectado.
-- Não há upload e leitura de PDFs/fotos, flashcards, revisão espaçada automática, notificações ou planejador automático de horários.
+- A interface do tutor envia contexto acadêmico (notas, sessões e conteúdos) ao Worker quando configurado. O Worker ainda não está publicado nem protegido com autenticação; não habilitar em produção pública antes de adicionar controles de acesso e limites.
+- Ainda não há upload e leitura de PDFs/fotos, notificações ou planejador automático de horários.
 - Datas e regras de oportunidades devem ser confirmadas em fontes oficiais.
 
 ## Publicação
