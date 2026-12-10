@@ -44,7 +44,7 @@ export default function StudyBoard({ signals }: { signals: Signals }) {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = localStorage.getItem(KEY) ?? localStorage.getItem("central-estudos-board-v2");
       if (raw) {
         const parsed = JSON.parse(raw) as Card[];
         setCards(parsed.map((card, index) => ({
