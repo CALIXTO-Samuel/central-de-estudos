@@ -488,3 +488,33 @@ A interface de conversa e o painel de contexto do estudante existem como estrutu
 ## Privacidade do repositório
 
 O GitHub é documentação pública do produto. Rotina detalhada, datas pessoais, notas, dados de conta, credenciais e chaves devem ficar em armazenamento privado. O perfil contextual usado pela IA deve ser privado e editável. Nunca publicar segredos em commits, exemplos ou documentação.
+
+
+---
+
+# Atualização de escopo — férias, controle do site e agente em segundo plano (10/12/2026)
+
+## Calendário e período de férias
+
+O estudante informou que já está de férias escolares. Até receber o calendário escolar atualizado, não usar a rotina do período letivo como agenda vigente nem preencher automaticamente os dias com os antigos horários de escola e atividades. A agenda deve operar em modo de férias, com compromissos e objetivos que forem confirmados pelo estudante. Quando o calendário for enviado, reorganizar o planejamento a partir das datas reais, distinguindo férias, início das aulas, feriados, recessos, avaliações e demais eventos. O calendário oficial enviado pelo estudante será a referência; não presumir datas ausentes.
+
+## TutorIA como agente de gestão do próprio site
+
+A TutorIA deverá poder administrar a Central de Estudos por linguagem natural. Quando o estudante pedir uma alteração, deverá conseguir executar a mudança correspondente no próprio site — incluindo conteúdo, agenda, tarefas, post-its, materiais, registros, preferências, módulos e configurações que estejam dentro das permissões concedidas. Exemplos: alterar um horário, reorganizar uma semana, criar uma tarefa, mudar uma seção, atualizar uma trilha ou ajustar a interface.
+
+A capacidade não deve ficar limitada a responder com instruções ou gerar um texto para o estudante copiar. O agente deverá interpretar o pedido, identificar os dados afetados, executar a alteração pelas APIs/funções autorizadas, verificar o resultado e informar exatamente o que mudou. Se faltar informação essencial, perguntar apenas o necessário. Para alterações ambíguas, destrutivas, externas ou difíceis de reverter, apresentar uma prévia e pedir confirmação antes de executar. Manter histórico de alterações e opção de desfazer quando tecnicamente possível.
+
+## Autonomia e tarefas em segundo plano
+
+A TutorIA deverá ter dois modos complementares:
+
+1. **Sob comando:** o estudante pede uma ação e o agente executa no site dentro do escopo autorizado, sem exigir que ele edite manualmente cada tela.
+2. **Autônomo/proativo:** o agente acompanha dados e tarefas autorizados, pode iniciar uma conversa, propor ajustes, preparar materiais, revisar pendências e executar rotinas previamente aprovadas sem esperar uma nova mensagem.
+
+O agente deve continuar trabalhando em segundo plano mesmo quando a página do site não estiver aberta. Isso exige serviços persistentes no backend (tarefas agendadas, filas ou workers), armazenamento remoto, autenticação, registro de execução e um canal de notificação. A interface do site sozinha, especialmente uma publicação estática no GitHub Pages, não mantém um agente ativo depois que o navegador é fechado.
+
+Autonomia precisa de limites configuráveis: quais dados pode consultar, quais ações pode executar automaticamente, quais ações exigem confirmação, horários de silêncio, frequência de contatos, orçamento/limites de uso e pausa imediata. Ações externas, compras, inscrições, envio de mensagens a terceiros, exclusão definitiva e mudanças em compromissos importantes devem exigir confirmação explícita. O agente nunca deve fingir que executou algo se a ferramenta ou serviço não confirmou sucesso.
+
+## Critério de implementação
+
+Essa é uma exigência de produto, não uma funcionalidade já disponível. No estado atual, o chat ainda não está conectado a um modelo real e não executa alterações no site nem opera em segundo plano. Para cumprir o requisito, será necessário implementar backend seguro, autenticação, ferramentas com permissões por ação, banco de dados sincronizado, scheduler/worker e notificações. A chave da IA permanece exclusivamente no servidor.
