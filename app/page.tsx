@@ -255,7 +255,7 @@ export default function Home() {
       <main className="min-w-0 flex-1 p-4 sm:p-6 lg:ml-64 lg:p-9">
         <header className="mb-7 flex flex-wrap items-end justify-between gap-3">
           <div><p className="text-xs capitalize text-slate-400">{new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}</p><h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{active}</h1></div>
-          <input className={input + " max-w-xs"} placeholder="Buscar nesta seção" value={search} onChange={event => setSearch(event.target.value)} />
+          <div className="flex flex-wrap items-center gap-2"><input className={input + " max-w-xs"} placeholder="Buscar nesta seção" value={search} onChange={event => setSearch(event.target.value)} /><button type="button" className={secondary} onClick={() => setTheme(current => current === "light" ? "dark" : "light")} aria-label="Alternar tema">{theme === "light" ? "Modo escuro" : "Modo claro"}</button></div>
         </header>
 
         {!ready && <div className={panel}>Carregando seus registros...</div>}
