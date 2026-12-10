@@ -428,7 +428,7 @@ export default function Home() {
 
         {ready && active === "Revisão inteligente" && <ReviewStudio />}
 
-        {ready && active === "Tutor IA" && <TutorChat grades={data.grades} logs={data.logs} subjects={data.subjects} />}
+        {ready && active === "Tutor IA" && <TutorChat grades={data.grades} logs={data.logs} subjects={data.subjects} tasks={data.tasks} />}
 
         {ready && active === "Configurações" && (
           <div className="space-y-5">
@@ -450,11 +450,17 @@ function DailyPlannerBook() {
   const [checks, setChecks] = useState<Record<string, boolean>>({});
   const [custom, setCustom] = useState("");
   const [customItems, setCustomItems] = useState<Record<string, string[]>>({});
+  const [clock, setClock] = useState(Date.now());
   const key = "central-estudos-daily-book-v1";
+  const auditKey = "central-estudos-agenda-observations-v1";
   useEffect(() => {
     try { const raw = localStorage.getItem(key); if (raw) { const parsed = JSON.parse(raw); setChecks(parsed.checks || {}); setCustomItems(parsed.customItems || {}); } } catch {}
   }, []);
   useEffect(() => { localStorage.setItem(key, JSON.stringify({ checks, customItems })); }, [checks, customItems]);
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const travelStart = "2026-12-23";
   const travelEnd = "2026-12-27";
@@ -464,32 +470,71 @@ function DailyPlannerBook() {
   const isNinthGradeStudyDay = (dayNumber(date) - dayNumber("2026-12-10")) % 15 === 0;
   const recurring = [
     "Duolingo · prática diária",
+    ...(weekday === 1 || weekday === 3 || weekday === 6 ? ["Corrida na esteira · 30 minutos · horário livre"] : []),
     ...(weekday === 2 || weekday === 4 ? ["Natação · 17:00–17:45"] : []),
     ...(isNinthGradeStudyDay ? ["Estudo de preparação para o 9º ano · horário livre"] : [])
   ];
-  // Na viagem, a agenda mostra exclusivamente o Duolingo. Os demais registros são preservados.
   const fixed = isTravel ? ["Duolingo · prática diária"] : recurring;
   const items = isTravel ? fixed : [...fixed, ...(customItems[date] || [])];
   const done = items.filter(item => checks[date + "|" + item]).length;
   const changeDay = (amount: number) => { const d = new Date(date + "T12:00:00"); d.setDate(d.getDate() + amount); setDate(d.toISOString().slice(0,10)); };
-  function add(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (!custom.trim() || isTravel) return; setCustomItems(current => ({ ...current, [date]: [...(current[date] || []), custom.trim()] })); setCustom(""); }
+
+  function recordObservation(action: string, item: string) {
+    try {
+      const previous = JSON.parse(localStorage.getItem(auditKey) || "[]") as Array<{id:string;date:string;action:string;item:string;source:string}>;
+      const entry = { id: makeId(), date, action, item, source: "alteração manual" };
+      localStorage.setItem(auditKey, JSON.stringify([entry, ...previous].slice(0, 200)));
+      window.dispatchEvent(new CustomEvent("ce-agenda-manual-change", { detail: entry }));
+    } catch {}
+  }
+  function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!custom.trim() || isTravel) return;
+    const value = custom.trim();
+    setCustomItems(current => ({ ...current, [date]: [...(current[date] || []), value] }));
+    recordObservation("adicionou à agenda", value);
+    setCustom("");
+  }
+  function statusFor(item: string) {
+    if (checks[date + "|" + item]) return "Feita";
+    const now = new Date(clock);
+    const selected = new Date(date + "T12:00:00");
+    const isPastDay = date < today();
+    const range = item.match(/(\d{2}):(\d{2})[–-](\d{2}):(\d{2})/);
+    if (range) {
+      const due = new Date(date + "T00:00:00");
+      due.setHours(Number(range[3]), Number(range[4]) + 60, 0, 0);
+      if ((isPastDay || date === today()) && now.getTime() > due.getTime()) return "Não feita";
+      return "Pendente";
+    }
+    if (isPastDay || (date === today() && now.getHours() === 23 && now.getMinutes() >= 59)) return "Não feita";
+    return "Pendente";
+  }
+  function toggle(item: string, checked: boolean) {
+    setChecks(current => ({ ...current, [date + "|" + item]: checked }));
+    recordObservation(checked ? "marcou como feita" : "reabriu / desmarcou", item);
+  }
   return <section className="overflow-hidden rounded-2xl border border-slate-200 bg-[#f4efe5] shadow-sm dark:border-slate-700 dark:bg-slate-900">
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-900/10 bg-[#e8ddc9] px-5 py-4 dark:bg-slate-800">
-      <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-900/60 dark:text-amber-200/70">Planner pessoal</p><h2 className="text-xl font-semibold text-slate-800 dark:text-white">Agenda diária</h2><p className="text-xs text-slate-600 dark:text-slate-300">{isTravel ? "Viagem · somente Duolingo" : "Férias · Duolingo diário; natação mantida; CCAA e vôlei suspensos."}</p></div>
+      <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-900/60 dark:text-amber-200/70">Planner pessoal</p><h2 className="text-xl font-semibold text-slate-800 dark:text-white">Agenda diária</h2><p className="text-xs text-slate-600 dark:text-slate-300">{isTravel ? "Viagem · somente Duolingo" : "Férias · Duolingo diário; natação e corrida mantidas."}</p></div>
       <div className="flex items-center gap-2"><button type="button" onClick={() => changeDay(-1)} className="rounded-lg border border-slate-300 bg-white/70 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700">←</button><input aria-label="Escolher dia" type="date" value={date} onChange={e => setDate(e.target.value)} className="rounded-lg border border-slate-300 bg-white/80 px-2 py-2 text-sm text-slate-800 dark:border-slate-600 dark:bg-slate-700 dark:text-white"/><button type="button" onClick={() => changeDay(1)} className="rounded-lg border border-slate-300 bg-white/70 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700">→</button></div>
     </header>
     <div className="grid gap-0 md:grid-cols-[minmax(0,1fr)_220px]">
       <div className="border-r border-amber-900/10 p-5">
-        <div className="mb-4 flex items-center justify-between"><h3 className="font-semibold text-slate-800 dark:text-white">{new Date(date + "T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</h3><span className="text-xs text-slate-500">{done}/{items.length} feitos</span></div>
-        <div className="space-y-2">{items.map((item,index) => <label key={date + item + index} className="flex cursor-pointer items-center gap-3 rounded-xl border border-amber-900/10 bg-white/65 p-3 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"><input type="checkbox" checked={!!checks[date + "|" + item]} onChange={e => setChecks(current => ({ ...current, [date + "|" + item]: e.target.checked }))}/><span className={checks[date + "|" + item] ? "text-slate-400 line-through" : ""}>{item}</span><span className="ml-auto text-[10px] text-slate-400">{item.startsWith("Duolingo") ? "Diário" : item.includes("Natação") ? "Fixo" : item.includes("9º ano") ? "A cada 15 dias" : "Planejado"}</span></label>)}</div>
-        {!isTravel && <form onSubmit={add} className="mt-4 flex gap-2"><input value={custom} onChange={e => setCustom(e.target.value)} placeholder="Adicionar tarefa ou atividade..." className="min-w-0 flex-1 rounded-xl border border-amber-900/15 bg-white/80 px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-white"/><button className="rounded-xl bg-emerald-800 px-3 py-2 text-sm font-semibold text-white">Adicionar</button></form>}
-        {isTravel && <p className="mt-4 text-xs text-slate-500">Durante a viagem, as outras atividades ficam ocultas na agenda e voltam a aparecer depois do dia 27.</p>}
+        <div className="mb-4 flex items-center justify-between"><h3 className="font-semibold text-slate-800 dark:text-white">{new Date(date + "T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</h3><span className="text-xs text-slate-500">{done}/{items.length} feitas</span></div>
+        <div className="space-y-2">{items.map((item,index) => {
+          const status = statusFor(item);
+          const completed = !!checks[date + "|" + item];
+          return <label key={date + item + index} className="flex cursor-pointer items-center gap-3 rounded-xl border border-amber-900/10 bg-white/65 p-3 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"><input type="checkbox" checked={completed} onChange={e => toggle(item, e.target.checked)}/><span className={completed ? "text-slate-400 line-through" : ""}>{item}</span><span className={"ml-auto whitespace-nowrap text-[10px] " + (status === "Não feita" ? "font-semibold text-rose-600" : status === "Feita" ? "text-emerald-700" : "text-slate-400")}>{status}</span></label>;
+        })}</div>
+        {!isTravel && <form onSubmit={add} className="mt-4 flex gap-2"><input value={custom} onChange={e => setCustom(e.target.value)} placeholder="Adicionar compromisso ou atividade..." className="min-w-0 flex-1 rounded-xl border border-amber-900/15 bg-white/80 px-3 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-white"/><button className="rounded-xl bg-emerald-800 px-3 py-2 text-sm font-semibold text-white">Adicionar</button></form>}
+        {isTravel && <p className="mt-4 text-xs text-slate-500">Durante a viagem, as outras atividades ficam ocultas e voltam a aparecer depois do dia 27.</p>}
+        <p className="mt-4 text-xs leading-5 text-slate-500">Uma atividade com horário passa para “Não feita” uma hora após o fim previsto. Atividades sem horário passam para “Não feita” no fim do dia. Você pode marcar como feita depois; a correção manual sempre prevalece.</p>
       </div>
-      <aside className="bg-[#eee5d6] p-5 dark:bg-slate-800/70"><p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Progresso do dia</p><p className="mt-2 text-3xl font-semibold text-slate-800 dark:text-white">{items.length ? Math.round(done/items.length*100) : 0}%</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-300 dark:bg-slate-700"><div className="h-full rounded-full bg-emerald-700" style={{width: (items.length ? done/items.length*100 : 0) + "%"}}/></div><p className="mt-4 text-xs leading-5 text-slate-600 dark:text-slate-300">Marque cada item quando terminar. As listas e marcações ficam salvas neste navegador, separadas por data.</p><button type="button" onClick={() => setDate(today())} className="mt-4 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium dark:border-slate-600">Voltar para hoje</button></aside>
+      <aside className="bg-[#eee5d6] p-5 dark:bg-slate-800/70"><p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Progresso do dia</p><p className="mt-2 text-3xl font-semibold text-slate-800 dark:text-white">{items.length ? Math.round(done/items.length*100) : 0}%</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-300 dark:bg-slate-700"><div className="h-full rounded-full bg-emerald-700" style={{width: (items.length ? done/items.length*100 : 0) + "%"}}/></div><p className="mt-4 text-xs leading-5 text-slate-600 dark:text-slate-300">Férias: corrida na esteira três vezes por semana, 30 minutos, sem horário fixo. Dias sugeridos: segunda, quarta e sábado. A TutorIA deverá reorganizar a rotina quando o calendário escolar estiver ativo.</p><button type="button" onClick={() => setDate(today())} className="mt-4 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium dark:border-slate-600">Voltar para hoje</button></aside>
     </div>
   </section>;
 }
-
 function Routine() {
-  return <section className={panel}><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Planejamento em modo férias</h2><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">Ativo</span></div><p className="mt-2 text-sm leading-6 text-slate-600">Durante as férias, Duolingo aparece diariamente e a natação permanece. CCAA, vôlei, escola e ISMART ficam suspensos. Um bloco flexível de preparação para o 9º ano aparece a cada 15 dias.</p><p className="mt-2 text-sm leading-6 text-slate-600">De 23 a 27 de dezembro, a agenda mostra somente o Duolingo. As atividades ocultadas nesse período não são apagadas.</p></section>;
+  return <section className={panel}><div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Planejamento em modo férias</h2><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">Ativo</span></div><p className="mt-2 text-sm leading-6 text-slate-600">Duolingo diariamente; natação às terças e quintas, das 17h às 17h45; corrida na esteira três vezes por semana, 30 minutos, sem horário fixo (segunda, quarta e sábado). O bloco de preparação para o 9º ano aparece a cada 15 dias. CCAA, vôlei, escola e ISMART ficam suspensos.</p><p className="mt-2 text-sm leading-6 text-slate-600">De 23 a 27 de dezembro, a agenda mostra somente o Duolingo. As atividades ocultadas nesse período não são apagadas. Na volta às aulas, a TutorIA deverá reorganizar horários de estudo, métodos e conteúdos em torno dos compromissos fixos e do calendário escolar.</p></section>;
 }
