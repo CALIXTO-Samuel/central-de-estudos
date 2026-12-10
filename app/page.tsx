@@ -9,7 +9,7 @@ type Grade = { id: string; subject: string; assessment: string; score: number; m
 type StudyLog = { id: string; subject: string; topic: string; minutes: number; confidence: number; date: string };
 type AppData = { tasks: Task[]; subjects: Subject[]; opportunities: Opportunity[]; grades: Grade[]; logs: StudyLog[] };
 
-const STORAGE_KEY = "central-estudos-data-v2";
+const STORAGE_KEY = "central-estudos-data-v1";
 const today = () => {
   const date = new Date();
   return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
