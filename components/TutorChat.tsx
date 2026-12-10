@@ -55,6 +55,7 @@ export default function TutorChat({ grades, logs, subjects, tasks }: { grades: G
       if (!response.ok || typeof payload.reply !== "string") throw new Error(payload.error || "Não foi possível obter uma resposta.");
       let visibleReply = payload.reply;
       let plannerChanged = false;
+      let auditChanged = false;
       const addPattern = /\\[AGENDA_ADD:(\\d{4}-\\d{2}-\\d{2})\\]([\\s\\S]*?)\\[\\/AGENDA_ADD\\]/gi;
       const removePattern = /\\[AGENDA_REMOVE:(\\d{4}-\\d{2}-\\d{2})\\]([\\s\\S]*?)\\[\\/AGENDA_REMOVE\\]/gi;
       const notePattern = /\\[AGENDA_NOTE:(\\d{4}-\\d{2}-\\d{2})\\]([\\s\\S]*?)\\[\\/AGENDA_NOTE\\]/gi;
@@ -90,7 +91,8 @@ export default function TutorChat({ grades, logs, subjects, tasks }: { grades: G
           window.dispatchEvent(new Event("ce-agenda-ai-change"));
         }
         localStorage.setItem(auditKey, JSON.stringify(audit.slice(0, 200)));
-        if (plannerChanged || notePattern.lastIndex) window.dispatchEvent(new Event("ce-agenda-manual-change"));
+        if (plannerChanged || auditChanged) window.dispatchEvent(new Event("ce-agenda-manual-change"));
+        visibleReply = visibleReply.replace(addPattern, "").replace(removePattern, "").replace(notePattern, "").trim();
       } catch { /* a conversa permanece disponível mesmo se uma ação não puder ser salva */ }
       const postItMatch = payload.reply.match(/\\[POSTIT:(yellow|blue|pink|green|purple)\\]([\\s\\S]*?)\\[\\/POSTIT\\]/i);
       if (postItMatch?.[2]?.trim()) {
