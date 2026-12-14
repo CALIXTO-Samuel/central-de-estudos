@@ -488,3 +488,8 @@ A Central não substitui professores, responsáveis, editais ou fontes oficiais.
 ## 7. Registrar sessão de estudo
 
 A área registra sessões reais por cronômetro ou formulário manual e apresenta orientações iniciais do TutorIA sobre o que, como, onde, quando e com quais materiais estudar. O histórico é local ao navegador. A implementação atual oferece sugestões baseadas em regras e registros locais; a conexão conversacional com IA depende de backend seguro. Especificação: [docs/SESSOES-DE-ESTUDO.md](docs/SESSOES-DE-ESTUDO.md).
+
+
+## Aprendizagem ativa
+
+A área reúne cartões de estudo, revisão espaçada, caderno de erros e preparação de análises completas de atividades e simulados para encaminhar ao chat da TutorIA. Os registros continuam locais e entram no backup geral. A análise efetiva e a geração automática de cartões pela IA dependem de backend seguro configurado; sem conexão, o chat apenas informa que a solicitação foi salva localmente. Especificação: [docs/APRENDIZAGEM-ATIVA.md](docs/APRENDIZAGEM-ATIVA.md).
