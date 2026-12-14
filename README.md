@@ -212,7 +212,13 @@ A primeira fase funciona **somente dentro do site**. Lembretes, alertas e atuali
 
 Detalhes operacionais, prioridades, regras de conclusão, documentos, cursos e lembretes estão descritos em [docs/AGENDA.md](docs/AGENDA.md). Horários pessoais e outros dados identificáveis não devem ser publicados no repositório.
  
-# 6. Conteúdos, aulas e materiais de estudo
+## 6. Registrar conteúdo do Bernoulli
+
+Esta área tem finalidade exclusiva de registrar e organizar o que foi ensinado nas aulas. Aceita registros manuais, texto livre e fotos/arquivos, com revisão e correção antes de salvar quando houver interpretação automática. Os registros ficam organizados por ano letivo, série, disciplina e data, sem pressupor qual escola ou material será usado no Ensino Médio.
+
+A estrutura completa, incluindo campos, consulta, preservação do histórico, limites de arquivos e critérios de aceitação, está em [docs/REGISTRO-DE-CONTEUDO.md](docs/REGISTRO-DE-CONTEUDO.md). Esta especificação não significa que a funcionalidade já esteja implementada.
+
+# 7. Conteúdos, aulas e materiais de estudo
 
 A Central deve ajudar a encontrar **o que estudar, onde estudar e como praticar**. Uma lista genérica de links não é suficiente.
 
