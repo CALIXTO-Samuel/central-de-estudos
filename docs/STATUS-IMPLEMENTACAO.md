@@ -55,3 +55,13 @@ O build estático foi validado pelo GitHub Actions na revisão anterior à atual
 - Orientações iniciais: regras locais baseadas nos registros; não confundir com IA generativa conectada.
 - Edição, filtros avançados, relatórios dedicados, recuperação de cronômetro após recarga e integração de contexto com IA: pendentes.
 - Especificação: [SESSOES-DE-ESTUDO.md](SESSOES-DE-ESTUDO.md).
+
+
+## Aprendizagem ativa — 14 de dezembro de 2026
+
+- Interface ampliada: cartões editáveis, filtro por disciplina, quatro avaliações de revisão e intervalos sugeridos.
+- Caderno de erros com categorias, status e conversão de erro em cartão.
+- Formulário para colar atividades/simulados e preparar análise completa no chat da TutorIA.
+- O chat recebe o pedido preparado e inclui cartões/erros locais no contexto acadêmico enviado ao backend, caso esteja configurado.
+- **Limites:** IA não está confirmada como conectada; sem endpoint configurado, a solicitação fica salva localmente e não é analisada. Leitura de PDF/foto e criação estruturada de cartões pela IA ainda não estão implementadas. Não há sincronização.
+- Especificação: [APRENDIZAGEM-ATIVA.md](APRENDIZAGEM-ATIVA.md).
