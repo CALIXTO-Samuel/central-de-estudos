@@ -172,22 +172,46 @@ A IA pode sugerir ajustes automaticamente em blocos flexíveis, mas deve explica
 
 O chat, o quadro de post-its, o planejador, o registro de desempenho e a biblioteca de materiais devem compartilhar o mesmo contexto autorizado. Por exemplo: uma dificuldade detectada pelo tutor pode gerar uma recomendação no quadro, uma sessão no plano de estudos e exercícios de reforço.
 
-# 5. Planejador e agenda
+# 5. Agenda e TutorIA organizadora
 
-- Agenda diária, semanal e mensal.
-- Tarefas com data, horário, duração estimada, disciplina, categoria, prioridade e estado.
-- Separação entre compromissos fixos e blocos flexíveis.
-- Planejamento automático considerando escola, cursos, atividades extracurriculares, deslocamentos, refeições e descanso.
-- Não preencher todos os horários livres.
-- Reservar tempo para estudo escolar, projetos, revisão, inglês e preparação para seleções.
-- Reorganizar tarefas quando houver imprevistos, atrasos ou excesso de carga.
-- Identificar conflitos de horário e explicar sugestões.
-- Permitir que o estudante aceite ou ajuste o planejamento.
-- Criar visão de tarefas de hoje, atrasadas, futuras e concluídas.
-- Registrar o motivo de adiamentos quando o estudante quiser, para melhorar o planejamento sem culpabilização.
+A Agenda é a primeira área de organização pessoal da Central. Ela reúne compromissos, tarefas, planejamento de estudos, recomendações e acompanhamento de cursos. A especificação funcional completa está em [docs/AGENDA.md](docs/AGENDA.md).
 
-A rotina fixa e os horários detalhados devem ficar em dados privados da aplicação, não no README público.
+## Princípios
 
+- Autonomia alta para organizar e reorganizar atividades flexíveis.
+- Proteção absoluta dos compromissos marcados como fixos: a TutorIA não os move nem remove automaticamente.
+- Alterações manuais feitas pelo estudante em um compromisso fixo atualizam o horário registrado, sem alterar os demais compromissos protegidos.
+- Explicação e histórico para mudanças relevantes feitas pela TutorIA.
+- Planejamento adaptativo, sem ocupar todos os horários livres e sem sacrificar descanso, refeições ou lazer.
+- Recomendações tanto dentro da Agenda quanto em uma área própria.
+- A Agenda deve apresentar dados reais do estudante; não usar eventos fictícios como se fossem registros verdadeiros.
+
+## Visualizações
+
+- **Diária:** resumo do dia, próximo compromisso, linha do tempo, tarefas, progresso, recomendações e intervalos livres.
+- **Semanal:** grade por dias e horários, com categorias, estado das atividades, compromissos fixos e flexíveis, espaços livres e painel de pendências.
+- **Mensal:** calendário com indicadores discretos de provas, entregas, aulas, cursos e datas importantes. Selecionar um dia abre sua Agenda completa.
+
+A Agenda abre na visualização diária de hoje. As três visualizações compartilham os mesmos dados.
+
+## Organização inteligente
+
+A TutorIA pode criar, dividir, reduzir, reagendar e reorganizar atividades flexíveis. Ao detectar conflitos, protege compromissos fixos e aplica prioridades por prazo, importância acadêmica, dependências e disponibilidade. Conflitos entre dois compromissos fixos são apresentados ao estudante, sem alteração automática.
+
+Quando uma atividade não é concluída, a TutorIA avalia prazo, prioridade, impacto, dificuldade, motivo informado e espaço disponível. Pode reagendar, dividir, reduzir ou adiar. Atividades que deixarem de ser necessárias podem ser retiradas do planejamento futuro, com justificativa e registro no histórico. Atividades criadas manualmente pelo estudante só podem ser removidas após autorização; a TutorIA pode reorganizar seus próprios itens.
+
+## Recomendações e acompanhamento
+
+A TutorIA pesquisa e recomenda materiais, métodos de estudo, plataformas, bibliotecas e locais adequados, cursos e oportunidades compatíveis. Cada sugestão deve explicar o motivo, objetivo, adequação, tempo estimado, custo e fonte ou forma de acesso, quando aplicável. O estudante pode aceitar, adiar, rejeitar, pedir alternativas, solicitar pesquisa mais aprofundada ou marcar como concluída. Recomendações recusadas não devem reaparecer repetidamente.
+
+A Agenda também acompanha cursos, aulas, exercícios, tarefas, projetos, prazos, faltas e progresso. Documentos e imagens poderão ser analisados para identificar conteúdos, tarefas e datas; informações ambíguas e compromissos externos precisam de confirmação. O suporte a cada formato só deve ser anunciado depois de implementado e testado.
+
+## Escopo inicial
+
+A primeira fase funciona **somente dentro do site**. Lembretes, alertas e atualizações são exibidos enquanto o site estiver aberto e em uso. Não fazem parte desta fase notificações push ou externas, processamento com o site fechado, aplicativo móvel independente ou serviço de execução em segundo plano. Os dados locais não são sincronizados entre dispositivos.
+
+Detalhes operacionais, prioridades, regras de conclusão, documentos, cursos e lembretes estão descritos em [docs/AGENDA.md](docs/AGENDA.md). Horários pessoais e outros dados identificáveis não devem ser publicados no repositório.
+ 
 # 6. Conteúdos, aulas e materiais de estudo
 
 A Central deve ajudar a encontrar **o que estudar, onde estudar e como praticar**. Uma lista genérica de links não é suficiente.
@@ -337,15 +361,13 @@ A IA deve diferenciar claramente oportunidade confirmada, previsão e possibilid
 
 # 11. Notificações e acompanhamento
 
-Funcionalidades desejadas:
-- lembretes de tarefas e revisões;
-- recomendações proativas do tutor;
-- avisos de prazos de oportunidades;
-- resumo diário e semanal;
-- alertas de sobrecarga e conflitos;
-- controle de frequência, horários de silêncio e tipos de notificação.
+Na primeira fase, os lembretes e alertas ficam dentro do próprio site:
+- lembretes de tarefas, revisões, aulas e prazos;
+- avisos de conflitos e mudanças relevantes;
+- resumo diário e visão de pendências;
+- recomendações exibidas na Agenda e no painel próprio.
 
-Notificações reais dependem de infraestrutura e permissões do dispositivo. Em iPhone, notificações web podem exigir instalação da aplicação na tela inicial e concessão de permissão; isso precisa ser testado antes de ser anunciado como recurso disponível.
+O site precisa estar aberto e em uso para atualizar e exibir esses avisos. Notificações push, mensagens externas, execução com o site fechado e serviço em segundo plano ficam fora do escopo inicial.
 
 # 12. Arquitetura, sincronização e segurança
 
@@ -355,17 +377,17 @@ A aplicação atual é publicada como site estático com Next.js, React, TypeScr
 
 A versão atual utiliza armazenamento local do navegador. Isso significa que os dados não sincronizam automaticamente entre dispositivos e podem ser perdidos ao limpar os dados do navegador.
 
-## Evolução planejada
+## Escopo da primeira fase
 
-Avaliar uma arquitetura com:
-- interface Next.js/PWA hospedada no GitHub Pages ou em hospedagem compatível;
-- autenticação e banco de dados remoto privado para sincronização;
-- serviço backend/serverless para chamadas à IA;
-- mecanismo agendado para verificações e recomendações proativas;
-- serviço de notificações push, sujeito às permissões e limitações dos dispositivos;
-- armazenamento seguro de arquivos enviados.
+A primeira fase permanece restrita ao site:
+- interface e funcionalidades acessíveis dentro da aplicação;
+- dados e histórico locais no navegador;
+- lembretes e recomendações exibidos enquanto o site estiver aberto e em uso;
+- sem sincronização entre dispositivos;
+- sem processamento independente em segundo plano;
+- sem notificações push ou externas.
 
-Firebase, Supabase e Cloudflare Workers são alternativas a avaliar; nenhuma deve ser considerada implementada ou escolhida sem decisão técnica explícita.
+Backend seguro, sincronização, notificações externas e processamento agendado poderão ser avaliados em fases futuras, mas não devem ser tratados como requisitos já aprovados ou implementados.
 
 ## Segurança obrigatória
 
