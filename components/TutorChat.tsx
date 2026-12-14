@@ -10,7 +10,7 @@ type Subject = { id: string; name: string; unit: string; chapter: string; pages:
 type Task = { id: string; title: string; date: string; time: string; category: string; priority: string; done: boolean; notes: string };
 const KEY = "central-estudos-tutor-chat-v1";
 
-export default function TutorChat({ grades, logs, subjects, tasks }: { grades: Grade[]; logs: StudyLog[]; subjects: Subject[]; tasks: Task[] }) {
+export default function TutorChat({ grades, logs, subjects, tasks, initialPrompt = "" }: { grades: Grade[]; logs: StudyLog[]; subjects: Subject[]; tasks: Task[]; initialPrompt?: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [ready, setReady] = useState(false);
@@ -20,6 +20,7 @@ export default function TutorChat({ grades, logs, subjects, tasks }: { grades: G
     try { const raw = localStorage.getItem(KEY); if (raw) setMessages(JSON.parse(raw) as Message[]); } catch { /* mantém vazio */ }
     setReady(true);
   }, []);
+  useEffect(() => { if (initialPrompt.trim()) setText(initialPrompt); }, [initialPrompt]);
   useEffect(() => { if (ready) localStorage.setItem(KEY, JSON.stringify(messages)); }, [messages, ready]);
 
   async function send(event: FormEvent<HTMLFormElement>) {
