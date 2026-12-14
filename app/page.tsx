@@ -9,7 +9,7 @@ type Task = { id: string; title: string; date: string; time: string; category: s
 type Subject = { id: string; name: string; unit: string; chapter: string; pages: string; status: string; notes: string };
 type Opportunity = { id: string; name: string; type: string; priority: string; status: string; deadline: string; eligibility: string; source: string; notes: string };
 type Grade = { id: string; institution?: string; subject: string; assessment: string; score: number; max: number; passingScore?: number; date: string };
-type StudyLog = { id: string; subject: string; topic: string; minutes: number; confidence: number; date: string };
+type StudyLog = { id: string; subject: string; topic: string; minutes: number; confidence: number; date: string; institution?: string; method?: string; location?: string; objective?: string; material?: string; notes?: string; startedAt?: string; endedAt?: string };
 type StickyNote = { id: string; text: string; color: string; updatedAt: string };
 type AppData = { tasks: Task[]; subjects: Subject[]; opportunities: Opportunity[]; grades: Grade[]; logs: StudyLog[] };
 
@@ -94,6 +94,22 @@ export default function Home() {
   const [logTopic, setLogTopic] = useState("");
   const [logMinutes, setLogMinutes] = useState("30");
   const [logConfidence, setLogConfidence] = useState("3");
+  const [logInstitution, setLogInstitution] = useState("Estudo independente");
+  const [logMethod, setLogMethod] = useState("Exercícios");
+  const [logLocation, setLogLocation] = useState("Em casa");
+  const [logObjective, setLogObjective] = useState("");
+  const [logMaterial, setLogMaterial] = useState("");
+  const [logNotes, setLogNotes] = useState("");
+  const [timer, setTimer] = useState<{running:boolean;elapsed:number;startedAt:string|null}>({running:false,elapsed:0,startedAt:null});
+  const [timerSubject, setTimerSubject] = useState("");
+  const [timerTopic, setTimerTopic] = useState("");
+  const [timerMethod, setTimerMethod] = useState("Exercícios");
+  const [timerInstitution, setTimerInstitution] = useState("Estudo independente");
+  const [timerLocation, setTimerLocation] = useState("Em casa");
+  const [timerObjective, setTimerObjective] = useState("");
+  const [timerMaterial, setTimerMaterial] = useState("");
+  const [timerNotes, setTimerNotes] = useState("");
+  const [recommendationHistory, setRecommendationHistory] = useState<Array<{id:string;title:string;detail:string;createdAt:string;status:string}>>([]);
   const [search, setSearch] = useState("");
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [stickyNotes, setStickyNotes] = useState<StickyNote[]>([]);
@@ -130,6 +146,21 @@ export default function Home() {
   useEffect(() => {
     if (ready) localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }, [data, ready]);
+
+  useEffect(() => {
+    if (!timer.running) return;
+    const interval = window.setInterval(() => setTimer(current => ({ ...current, elapsed: current.elapsed + 1 })), 1000);
+    return () => window.clearInterval(interval);
+  }, [timer.running]);
+
+  useEffect(() => {
+    if (!ready) return;
+    setRecommendationHistory(safeReadStorage("ce-study-recommendations-v1", []));
+  }, [ready]);
+
+  useEffect(() => {
+    if (ready) localStorage.setItem("ce-study-recommendations-v1", JSON.stringify(recommendationHistory));
+  }, [recommendationHistory, ready]);
 
   useEffect(() => {
     const refreshNotes = () => setStickyNotes(safeReadStorage(NOTES_KEY, []));
@@ -200,13 +231,31 @@ export default function Home() {
     setNotice("Avaliação registrada.");
   }
 
+  function saveStudyLog(log: StudyLog) {
+    setData(current => ({ ...current, logs: [log, ...current.logs] }));
+    setNotice("Sessão de estudo registrada.");
+  }
   function addLog(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!logSubject.trim() || !logTopic.trim() || Number(logMinutes) <= 0) return;
-    const log: StudyLog = { id: makeId(), subject: logSubject.trim(), topic: logTopic.trim(), minutes: Number(logMinutes), confidence: Number(logConfidence), date: today() };
-    setData(current => ({ ...current, logs: [log, ...current.logs] }));
-    setLogTopic("");
-    setNotice("Sessão de estudo registrada.");
+    saveStudyLog({ id:makeId(), subject:logSubject.trim(), topic:logTopic.trim(), minutes:Number(logMinutes), confidence:Number(logConfidence), date:today(), institution:logInstitution, method:logMethod, location:logLocation, objective:logObjective.trim(), material:logMaterial.trim(), notes:logNotes.trim() });
+    setLogTopic(""); setLogObjective(""); setLogMaterial(""); setLogNotes("");
+  }
+  function startStudyTimer() {
+    if (!timerSubject.trim() || !timerTopic.trim()) { setNotice("Informe a disciplina e o assunto antes de iniciar."); return; }
+    setTimer({running:true,elapsed:0,startedAt:new Date().toISOString()});
+  }
+  function finishStudyTimer() {
+    if (!timer.startedAt || timer.elapsed < 60) { setNotice("Registre pelo menos um minuto para salvar a sessão."); return; }
+    saveStudyLog({id:makeId(),subject:timerSubject.trim(),topic:timerTopic.trim(),minutes:Math.max(1,Math.round(timer.elapsed/60)),confidence:3,date:today(),institution:timerInstitution,method:timerMethod,location:timerLocation,objective:timerObjective.trim(),material:timerMaterial.trim(),notes:timerNotes.trim(),startedAt:timer.startedAt,endedAt:new Date().toISOString()});
+    setTimer({running:false,elapsed:0,startedAt:null}); setTimerSubject(""); setTimerTopic(""); setTimerObjective(""); setTimerMaterial(""); setTimerNotes("");
+  }
+  function saveRecommendation(title:string,detail:string) {
+    setRecommendationHistory(current=>[{id:makeId(),title,detail,createdAt:new Date().toISOString(),status:"Pendente"},...current]);
+    setNotice("Recomendação salva no histórico.");
+  }
+  function updateRecommendation(id:string,status:string) {
+    setRecommendationHistory(current=>current.map(item=>item.id===id?{...item,status}:item));
   }
 
   function deleteItem(kind: keyof AppData, id: string) {
@@ -368,12 +417,58 @@ export default function Home() {
 
         {ready && active === "Centro de estudos" && (
           <div className="space-y-5">
-            <section className={panel}><h2 className="mb-4 font-semibold">Registrar sessão de estudo</h2><form onSubmit={addLog} className="grid gap-3 sm:grid-cols-2"><input required className={input} placeholder="Disciplina" value={logSubject} onChange={event => setLogSubject(event.target.value)} /><input required className={input} placeholder="Assunto estudado" value={logTopic} onChange={event => setLogTopic(event.target.value)} /><input required type="number" min="1" className={input} placeholder="Minutos" value={logMinutes} onChange={event => setLogMinutes(event.target.value)} /><select className={input} value={logConfidence} onChange={event => setLogConfidence(event.target.value)}>{["1", "2", "3", "4", "5"].map(value => <option key={value} value={value}>Domínio percebido: {value}/5</option>)}</select><button className={primary + " sm:col-span-2"}>Registrar sessão</button></form></section>
-            <section className={panel}><h2 className="font-semibold">Caderno de estudos</h2><p className="mt-1 text-xs text-slate-500">{data.logs.length} sessões · {minutesStudied} minutos registrados</p>{data.logs.map(item => <div key={item.id} className="mt-3 flex justify-between gap-3 rounded-xl bg-slate-50 p-3"><div><p className="text-sm font-medium">{item.topic}</p><p className="mt-1 text-xs text-slate-500">{item.subject} · {dateLabel(item.date)} · {item.minutes} min · domínio {item.confidence}/5</p></div><button className="text-xs text-rose-600" onClick={() => deleteItem("logs", item.id)}>Excluir</button></div>)}</section>
-            <section className={panel}><h2 className="font-semibold">Ciclo de aprendizagem</h2><div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{["Preparar: identificar pré-requisitos", "Compreender: estudar conceitos e exemplos", "Praticar: resolver exercícios", "Revisar: explicar e corrigir erros"].map((item, index) => <div className="rounded-xl bg-slate-50 p-4" key={item}><p className="text-sm font-semibold text-emerald-900">Etapa {index + 1}</p><p className="mt-2 text-xs leading-5 text-slate-600">{item}</p></div>)}</div></section>
+            <section className="rounded-2xl bg-emerald-900 p-6 text-white"><p className="text-xs font-semibold uppercase tracking-widest text-emerald-200">Aprendizagem com intenção</p><h2 className="mt-2 text-2xl font-semibold">Estude com um plano. Registre o que aconteceu.</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-emerald-100">Registre sessões reais por cronômetro ou manualmente. O TutorIA ajuda a escolher o que estudar, como, onde, quando e com quais materiais.</p></section>
+
+            <section className={panel}>
+              <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">Cronômetro de estudo</h2><p className="mt-1 text-xs text-slate-500">O tempo só conta enquanto estiver em execução. Pausar interrompe a contagem.</p></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">{timer.running?"Em andamento":timer.startedAt?"Pausado":"Não iniciado"}</span></div>
+              <p className="my-4 text-center font-mono text-4xl font-semibold tabular-nums">{String(Math.floor(timer.elapsed/3600)).padStart(2,"0")}:{String(Math.floor(timer.elapsed%3600/60)).padStart(2,"0")}:{String(timer.elapsed%60).padStart(2,"0")}</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <input className={input} placeholder="Disciplina" value={timerSubject} onChange={e=>setTimerSubject(e.target.value)} disabled={!!timer.startedAt}/>
+                <input className={input} placeholder="Assunto que vai estudar" value={timerTopic} onChange={e=>setTimerTopic(e.target.value)} disabled={!!timer.startedAt}/>
+                <select className={input} value={timerInstitution} onChange={e=>setTimerInstitution(e.target.value)} disabled={!!timer.startedAt}>{["Estudo independente","Escola","CCAA","ISMART","Outra instituição"].map(x=><option key={x}>{x}</option>)}</select>
+                <select className={input} value={timerMethod} onChange={e=>setTimerMethod(e.target.value)} disabled={!!timer.startedAt}>{["Exercícios","Leitura orientada","Videoaula","Active Recall","Repetição espaçada","Método Feynman","Resumo ou mapa mental","Simulado","Atividade prática","Outro"].map(x=><option key={x}>{x}</option>)}</select>
+                <select className={input} value={timerLocation} onChange={e=>setTimerLocation(e.target.value)} disabled={!!timer.startedAt}>{["Em casa","Biblioteca","Escola","ISMART","Outro local"].map(x=><option key={x}>{x}</option>)}</select>
+                <input className={input} placeholder="Objetivo (opcional)" value={timerObjective} onChange={e=>setTimerObjective(e.target.value)} disabled={!!timer.startedAt}/>
+                <input className={input+" sm:col-span-2"} placeholder="Material utilizado (opcional)" value={timerMaterial} onChange={e=>setTimerMaterial(e.target.value)} disabled={!!timer.startedAt}/>
+                <textarea className={input+" sm:col-span-2"} placeholder="Observações ou dúvidas (opcional)" value={timerNotes} onChange={e=>setTimerNotes(e.target.value)} disabled={!!timer.startedAt}/>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">{!timer.startedAt?<button type="button" className={primary} onClick={startStudyTimer}>Iniciar sessão</button>:<>{timer.running?<button type="button" className={secondary} onClick={()=>setTimer(c=>({...c,running:false}))}>Pausar</button>:<button type="button" className={primary} onClick={()=>setTimer(c=>({...c,running:true}))}>Retomar</button>}<button type="button" className={primary} onClick={finishStudyTimer}>Finalizar e salvar</button><button type="button" className={secondary} onClick={()=>{if(window.confirm("Descartar esta sessão sem salvar?"))setTimer({running:false,elapsed:0,startedAt:null});}}>Descartar</button></>}</div>
+            </section>
+
+            <section className={panel}><h2 className="font-semibold">Registro manual</h2><p className="mt-1 text-xs text-slate-500">Cadastre uma sessão que já aconteceu. Os campos opcionais podem ficar em branco.</p>
+              <form onSubmit={addLog} className="mt-4 grid gap-3 sm:grid-cols-2">
+                <input required className={input} placeholder="Disciplina" value={logSubject} onChange={e=>setLogSubject(e.target.value)}/><input required className={input} placeholder="Assunto estudado" value={logTopic} onChange={e=>setLogTopic(e.target.value)}/>
+                <input required type="number" min="1" className={input} placeholder="Duração em minutos" value={logMinutes} onChange={e=>setLogMinutes(e.target.value)}/><select className={input} value={logConfidence} onChange={e=>setLogConfidence(e.target.value)}>{["1","2","3","4","5"].map(v=><option key={v} value={v}>Domínio percebido: {v}/5</option>)}</select>
+                <select className={input} value={logInstitution} onChange={e=>setLogInstitution(e.target.value)}>{["Estudo independente","Escola","CCAA","ISMART","Outra instituição"].map(v=><option key={v}>{v}</option>)}</select><select className={input} value={logMethod} onChange={e=>setLogMethod(e.target.value)}>{["Exercícios","Leitura orientada","Videoaula","Active Recall","Repetição espaçada","Método Feynman","Resumo ou mapa mental","Simulado","Atividade prática","Outro"].map(v=><option key={v}>{v}</option>)}</select>
+                <select className={input} value={logLocation} onChange={e=>setLogLocation(e.target.value)}>{["Em casa","Biblioteca","Escola","ISMART","Outro local"].map(v=><option key={v}>{v}</option>)}</select><input className={input} placeholder="Objetivo (opcional)" value={logObjective} onChange={e=>setLogObjective(e.target.value)}/>
+                <input className={input+" sm:col-span-2"} placeholder="Material utilizado (opcional)" value={logMaterial} onChange={e=>setLogMaterial(e.target.value)}/><textarea className={input+" sm:col-span-2"} placeholder="Observações, dúvidas ou dificuldades (opcional)" value={logNotes} onChange={e=>setLogNotes(e.target.value)}/>
+                <button className={primary+" sm:col-span-2"}>Salvar sessão</button>
+              </form>
+            </section>
+
+            <section className={panel}><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">Orientação do TutorIA</h2><p className="mt-1 text-xs text-slate-500">Sugestões iniciais calculadas com base nos registros locais. A IA conversacional integrada ainda depende da configuração segura do serviço.</p></div><span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-900">Orientação inicial</span></div>
+              {(()=>{
+                const latest=data.logs[0];
+                const totals=data.logs.reduce((a,x)=>{a[x.subject]=(a[x.subject]||0)+x.minutes;return a;},{} as Record<string,number>);
+                const least=Object.keys(totals).sort((a,b)=>totals[a]-totals[b])[0];
+                const weak=[...data.logs].filter(x=>x.confidence<=2).sort((a,b)=>a.confidence-b.confidence)[0];
+                const tips=data.logs.length?[
+                  weak?{title:"Retomar um ponto que ainda não ficou claro",detail:"Em "+weak.subject+" — "+weak.topic+", o domínio percebido foi "+weak.confidence+"/5. Tente explicar o conceito sem consultar o material e depois resolva exercícios graduais.",how:"Active Recall + exercícios",where:"Mesa tranquila, com caderno e material da disciplina.",time:"25 a 35 minutos"}:{title:"Consolidar o conteúdo mais recente",detail:"Retome "+latest.topic+" ("+latest.subject+"). Feche o material, escreva o que lembra e confira o que faltou.",how:"Active Recall + correção",where:"Local silencioso, com caderno e apostila.",time:"20 a 30 minutos"},
+                  {title:"Equilibrar a distribuição entre matérias",detail:"No histórico atual, "+least+" tem o menor tempo acumulado. Se houver conteúdo pendente ou objetivo próximo, considere reservar uma sessão para essa disciplina.",how:"Leitura breve + prática",where:"Ambiente organizado e com poucas distrações.",time:"20 a 30 minutos"},
+                  {title:"Definir um resultado concreto",detail:"Escolha uma meta observável: explicar um conceito, resolver uma lista ou corrigir erros. Evite definir apenas 'estudar a matéria'.",how:"Objetivo específico + prática",where:"Separe somente os materiais necessários.",time:"25 minutos, ajustáveis"}
+                ]:[{title:"Comece por um assunto concreto",detail:"Escolha uma disciplina e um conteúdo que esteja estudando agora. Comece pela matéria da aula ou por uma dúvida real.",how:"Leitura orientada + exercícios",where:"Em casa, numa mesa organizada, ou em biblioteca autorizada.",time:"20 a 25 minutos"}];
+                return <div className="mt-4 grid gap-3 md:grid-cols-2">{tips.map((x,i)=><article key={x.title} className="rounded-xl border border-slate-200 p-4"><p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Sugestão {i+1}</p><h3 className="mt-2 font-semibold">{x.title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{x.detail}</p><div className="mt-3 space-y-1 text-xs text-slate-500"><p><b>Como:</b> {x.how}</p><p><b>Onde:</b> {x.where}</p><p><b>Tempo sugerido:</b> {x.time}</p></div><button type="button" className="mt-3 text-xs font-semibold text-emerald-800 underline" onClick={()=>saveRecommendation(x.title,x.detail+" Método: "+x.how+". Local: "+x.where+". Duração: "+x.time+".")}>Guardar recomendação</button></article>)}</div>;
+              })()}
+            </section>
+
+            <section className={panel}><h2 className="font-semibold">Histórico de recomendações</h2>{recommendationHistory.length?<div className="mt-3 space-y-2">{recommendationHistory.map(x=><article key={x.id} className="rounded-xl bg-slate-50 p-3"><div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="text-sm font-semibold">{x.title}</h3><p className="mt-1 text-xs leading-5 text-slate-600">{x.detail}</p><p className="mt-1 text-[11px] text-slate-400">{new Date(x.createdAt).toLocaleString("pt-BR")}</p></div><select aria-label="Situação da recomendação" className="rounded-lg border border-slate-200 bg-white p-2 text-xs" value={x.status} onChange={e=>updateRecommendation(x.id,e.target.value)}>{["Pendente","Aceita","Adiada","Recusada","Concluída"].map(v=><option key={v}>{v}</option>)}</select></div></article>)}</div>:<p className="mt-2 text-sm text-slate-500">As recomendações guardadas aparecerão aqui.</p>}</section>
+
+            <section className={panel}><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-semibold">Histórico de sessões</h2><p className="mt-1 text-xs text-slate-500">{data.logs.length} sessões · {Math.floor(minutesStudied/60)}h {minutesStudied%60}min registrados</p></div><p className="text-xs text-slate-500">Não altera notas nem compromissos da Agenda.</p></div>
+              {data.logs.length?data.logs.map(x=><article key={x.id} className="mt-3 rounded-xl border border-slate-100 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-semibold">{x.topic}</h3><p className="mt-1 text-xs text-slate-500">{x.subject} · {dateLabel(x.date)} · {x.minutes} min · domínio percebido {x.confidence}/5</p><p className="mt-2 text-xs text-slate-600">{[x.institution,x.method,x.location].filter(Boolean).join(" · ")}</p>{x.objective&&<p className="mt-1 text-sm text-slate-600">Objetivo: {x.objective}</p>}{x.material&&<p className="mt-1 text-xs text-slate-500">Material: {x.material}</p>}{x.notes&&<p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{x.notes}</p>}</div><button type="button" className="text-xs text-rose-600" onClick={()=>deleteItem("logs",x.id)}>Excluir</button></div></article>):<p className="mt-3 text-sm text-slate-500">Nenhuma sessão registrada ainda. Use o cronômetro ou o formulário manual para começar.</p>}
+            </section>
+            <section className={panel}><h2 className="font-semibold">Métodos de estudo</h2><div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{[["Active Recall","Feche o material e tente lembrar ou explicar o conteúdo."],["Repetição espaçada","Retome o assunto em dias diferentes."],["Método Feynman","Explique com palavras simples e identifique lacunas."],["Exercícios","Pratique, confira a resolução e registre os erros."],["Pomodoro flexível","Alterne foco e pausas proporcionais à tarefa."],["Leitura orientada","Leia procurando responder a uma pergunta."]].map(x=><article key={x[0]} className="rounded-xl bg-slate-50 p-4"><h3 className="text-sm font-semibold">{x[0]}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{x[1]}</p></article>)}</div></section>
           </div>
         )}
-
 
         {ready && active === "Materiais e recursos" && (
           <div className="space-y-5">
