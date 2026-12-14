@@ -46,3 +46,12 @@ Endereço esperado: https://calixto-samuel.github.io/central-de-estudos/
 ## Testes
 
 O build estático foi validado pelo GitHub Actions na revisão anterior à atualização do patch do Next.js. A revisão mais recente ainda precisa concluir a execução de build e deploy antes de ser considerada validada.
+
+
+## Registrar sessão de estudo — primeira implementação
+
+- Registro manual e cronômetro com iniciar, pausar, retomar, finalizar e descartar: implementados na interface.
+- Histórico e recomendações guardadas: armazenamento local do navegador.
+- Orientações iniciais: regras locais baseadas nos registros; não confundir com IA generativa conectada.
+- Edição, filtros avançados, relatórios dedicados, recuperação de cronômetro após recarga e integração de contexto com IA: pendentes.
+- Especificação: [SESSOES-DE-ESTUDO.md](SESSOES-DE-ESTUDO.md).
