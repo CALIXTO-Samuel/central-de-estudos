@@ -483,3 +483,8 @@ O repositório e o site são públicos. Não incluir neste README dados pessoais
 Na versão atual, registros locais ficam no navegador do dispositivo. Outras pessoas que utilizem o mesmo perfil do navegador podem acessá-los. Limpar os dados do navegador pode apagá-los; manter backups em local privado.
 
 A Central não substitui professores, responsáveis, editais ou fontes oficiais. Recomendações acadêmicas devem apoiar o estudante, não decidir por ele.
+
+
+## 7. Registrar sessão de estudo
+
+A área registra sessões reais por cronômetro ou formulário manual e apresenta orientações iniciais do TutorIA sobre o que, como, onde, quando e com quais materiais estudar. O histórico é local ao navegador. A implementação atual oferece sugestões baseadas em regras e registros locais; a conexão conversacional com IA depende de backend seguro. Especificação: [docs/SESSOES-DE-ESTUDO.md](docs/SESSOES-DE-ESTUDO.md).
