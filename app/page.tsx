@@ -111,6 +111,7 @@ export default function Home() {
   const [timerNotes, setTimerNotes] = useState("");
   const [recommendationHistory, setRecommendationHistory] = useState<Array<{id:string;title:string;detail:string;createdAt:string;status:string}>>([]);
   const [search, setSearch] = useState("");
+  const [tutorInitialPrompt, setTutorInitialPrompt] = useState("");
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [stickyNotes, setStickyNotes] = useState<StickyNote[]>([]);
   const [newStickyText, setNewStickyText] = useState("");
@@ -527,9 +528,9 @@ export default function Home() {
           }} />
         )}
 
-        {ready && active === "Revisão inteligente" && <ReviewStudio />}
+        {ready && active === "Revisão inteligente" && <ReviewStudio onAnalyze={(prompt) => { setTutorInitialPrompt(prompt); setActive("Tutor IA"); }} /> }
 
-        {ready && active === "Tutor IA" && <TutorChat grades={data.grades} logs={data.logs} subjects={data.subjects} tasks={data.tasks} />}
+        {ready && active === "Tutor IA" && <TutorChat grades={data.grades} logs={data.logs} subjects={data.subjects} tasks={data.tasks} initialPrompt={tutorInitialPrompt} />}
 
         {ready && active === "Configurações" && (
           <div className="space-y-5">
