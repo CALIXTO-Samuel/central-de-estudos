@@ -47,6 +47,14 @@ export default function TutorChat({ grades, logs, subjects, tasks, initialPrompt
             studyLogs: logs.slice(0, 60),
             subjects: subjects.slice(0, 60),
             tasks: tasks.slice(0, 100),
+            activeLearning: (() => {
+              try {
+                return {
+                  flashcards: JSON.parse(localStorage.getItem("ce-flashcards-v1") || "[]").slice(0, 100),
+                  errorbook: JSON.parse(localStorage.getItem("ce-errorbook-v1") || "[]").slice(0, 100)
+                };
+              } catch { return { flashcards: [], errorbook: [] }; }
+            })(),
             agendaObservations: (() => { try { return JSON.parse(localStorage.getItem("central-estudos-agenda-observations-v1") || "[]").slice(0, 40); } catch { return []; } })(),
             dailyPlanner: (() => { try { return JSON.parse(localStorage.getItem("central-estudos-daily-book-v1") || "{}"); } catch { return {}; } })(),
             currentDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
