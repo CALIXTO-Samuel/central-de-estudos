@@ -41,7 +41,7 @@ O Worker usa Groq. O modelo multimodal configurado é qwen/qwen3.8-27b; o modelo
 
 Cartões e erros usam as chaves locais ce-flashcards-v1 e ce-errorbook-v1 e entram no backup geral. Não há sincronização entre dispositivos. PDF e arquivos de texto são processados no navegador para extrair conteúdo; imagens e o texto enviado são transmitidos ao Worker e ao provedor de IA somente quando o aluno solicita a análise. Não envie documentos pessoais, dados sensíveis ou informações de terceiros.
 
-O site não tem login nesta fase. O Worker precisa ser publicado, receber a chave como secret e ter rate limiting configurado antes de uso cotidiano. CORS não é autenticação.
+O site não tem login nesta fase. O Worker precisa ser publicado, receber a chave como secret e ter rate limiting configurado antes de uso cotidiano. O Worker aplica limite de 15 solicitações por minuto por IP; isso reduz abuso, mas não substitui autenticação. CORS não é autenticação.
 
 ## Estado da implementação
 
