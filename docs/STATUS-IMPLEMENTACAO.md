@@ -65,3 +65,15 @@ O build estático foi validado pelo GitHub Actions na revisão anterior à atual
 - O chat recebe o pedido preparado e inclui cartões/erros locais no contexto acadêmico enviado ao backend, caso esteja configurado.
 - **Limites:** IA não está confirmada como conectada; sem endpoint configurado, a solicitação fica salva localmente e não é analisada. Leitura de PDF/foto e criação estruturada de cartões pela IA ainda não estão implementadas. Não há sincronização.
 - Especificação: [APRENDIZAGEM-ATIVA.md](APRENDIZAGEM-ATIVA.md).
+
+
+## Aprendizagem ativa — atualização de 15 de dezembro de 2026
+
+- Cartões: criação manual, edição, exclusão, filtro, revisão por vencimento e quatro avaliações.
+- Caderno de erros: categorias, estados, conversão para cartão e atualização automática da interface após sugestões confirmadas.
+- Materiais: leitura local de PDF com texto selecionável via PDF.js, importação de TXT/Markdown e anexos de imagem JPG/PNG/WebP.
+- TutorIA: o chat envia modo estruturado e anexos ao Worker; a interface apresenta sugestões de cartões e erros para conferência e confirmação antes de salvar.
+- Worker: inclui contexto de cartões e erros, usa modelo multimodal Qwen para imagens e saída JSON estruturada para análise e geração de cartões.
+- **Ainda não publicado/configurado:** Worker, secret GROQ_API_KEY e variável GitHub NEXT_PUBLIC_ASSISTANT_API_URL. Portanto, análise real por IA não deve ser considerada ativa até o teste de ponta a ponta.
+- **Segurança:** site público sem login. Configurar rate limiting no Worker e não enviar dados pessoais/sensíveis. CORS não substitui autenticação.
+- Especificação: [APRENDIZAGEM-ATIVA.md](APRENDIZAGEM-ATIVA.md).
