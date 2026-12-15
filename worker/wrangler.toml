@@ -9,3 +9,9 @@ APP_ORIGIN = "https://calixto-samuel.github.io"
 
 # Configure GROQ_API_KEY como secret no painel/CLI do Cloudflare.
 # Nunca adicione a chave a este arquivo ou ao Git.
+
+[[unsafe.bindings]]
+name = "ASSISTANT_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 15, period = 60 }
