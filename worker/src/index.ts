@@ -3,6 +3,7 @@ export interface Env {
   GROQ_MODEL?: string;
   GROQ_VISION_MODEL?: string;
   APP_ORIGIN: string;
+  ASSISTANT_RATE_LIMITER?: { limit: (options: { key: string }) => Promise<{ success: boolean }> };
 }
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
@@ -114,8 +115,13 @@ export default {
     }
     if (request.method !== "POST" || url.pathname !== "/api/assistant") return json({ error: "Rota não encontrada." }, 404, allowedOrigin || origin || "*");
     if (!env.GROQ_API_KEY) return json({ error: "Backend sem chave Groq configurada." }, 503, allowedOrigin || origin || "*");
+    if (env.ASSISTANT_RATE_LIMITER) {
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const limit = await env.ASSISTANT_RATE_LIMITER.limit({ key: ip });
+      if (!limit.success) return json({ error: "Muitas solicitações em pouco tempo. Aguarde um minuto e tente novamente." }, 429, allowedOrigin || origin || "*");
+    }
     const contentLength = Number(request.headers.get("Content-Length") || "0");
-    if (contentLength > 14_000_000) return json({ error: "Solicitação muito grande. Reduza o tamanho dos anexos." }, 413, allowedOrigin || origin || "*");
+    if (contentLength > 18_000_000) return json({ error: "Solicitação muito grande. Reduza o tamanho dos anexos." }, 413, allowedOrigin || origin || "*");
     let body: { messages?: unknown; academicContext?: AcademicContext; attachments?: unknown; responseMode?: unknown };
     try { body = await request.json() as typeof body; } catch { return json({ error: "Corpo JSON inválido." }, 400, allowedOrigin || origin || "*"); }
     if (!validMessages(body.messages)) return json({ error: "Envie de 1 a 20 mensagens válidas, com até 24.000 caracteres cada." }, 400, allowedOrigin || origin || "*");
