@@ -4,6 +4,7 @@ compatibility_date = "2026-12-10"
 
 [vars]
 GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_VISION_MODEL = "qwen/qwen3.8-27b"
 APP_ORIGIN = "https://calixto-samuel.github.io"
 
 # Configure GROQ_API_KEY como secret no painel/CLI do Cloudflare.
