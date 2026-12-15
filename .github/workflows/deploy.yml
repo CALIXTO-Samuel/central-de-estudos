@@ -30,6 +30,7 @@ jobs:
         run: npm run build
         env:
           GITHUB_PAGES: "true"
+          NEXT_PUBLIC_ASSISTANT_API_URL: ${{ vars.NEXT_PUBLIC_ASSISTANT_API_URL }}
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
