@@ -112,6 +112,8 @@ export default function Home() {
   const [recommendationHistory, setRecommendationHistory] = useState<Array<{id:string;title:string;detail:string;createdAt:string;status:string}>>([]);
   const [search, setSearch] = useState("");
   const [tutorInitialPrompt, setTutorInitialPrompt] = useState("");
+  const [tutorInitialAttachments, setTutorInitialAttachments] = useState<Array<{name:string;mimeType:string;dataUrl:string}>>([]);
+  const [tutorInitialMode, setTutorInitialMode] = useState<"analysis"|"cards"|"chat">("chat");
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [stickyNotes, setStickyNotes] = useState<StickyNote[]>([]);
   const [newStickyText, setNewStickyText] = useState("");
@@ -528,9 +530,9 @@ export default function Home() {
           }} />
         )}
 
-        {ready && active === "Revisão inteligente" && <ReviewStudio onAnalyze={(prompt) => { setTutorInitialPrompt(prompt); setActive("Tutor IA"); }} /> }
+        {ready && active === "Revisão inteligente" && <ReviewStudio onAnalyze={(prompt, attachments, mode) => { setTutorInitialPrompt(prompt); setTutorInitialAttachments(attachments); setTutorInitialMode(mode); setActive("Tutor IA"); }} /> }
 
-        {ready && active === "Tutor IA" && <TutorChat grades={data.grades} logs={data.logs} subjects={data.subjects} tasks={data.tasks} initialPrompt={tutorInitialPrompt} />}
+        {ready && active === "Tutor IA" && <TutorChat grades={data.grades} logs={data.logs} subjects={data.subjects} tasks={data.tasks} initialPrompt={tutorInitialPrompt} initialAttachments={tutorInitialAttachments} initialMode={tutorInitialMode} />}
 
         {ready && active === "Configurações" && (
           <div className="space-y-5">
