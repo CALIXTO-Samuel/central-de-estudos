@@ -3,14 +3,17 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Bot, Send, Trash2, LockKeyhole, LoaderCircle, Sparkles } from "lucide-react";
 
-type Message = { id: string; role: "user" | "assistant"; text: string; createdAt: string };
+type SuggestedCard = { subject: string; front: string; back: string };
+type SuggestedError = { subject: string; question: string; mistake: string; correction: string; category?: string };
+type Message = { id: string; role: "user" | "assistant"; text: string; createdAt: string; suggestedCards?: SuggestedCard[]; suggestedErrors?: SuggestedError[]; cardsSaved?: boolean; errorsSaved?: boolean };
+type ImageAttachment = { name: string; mimeType: string; dataUrl: string };
 type Grade = { id: string; institution?: string; subject: string; assessment: string; score: number; max: number; passingScore?: number; date: string };
 type StudyLog = { id: string; subject: string; topic: string; minutes: number; confidence: number; date: string };
 type Subject = { id: string; name: string; unit: string; chapter: string; pages: string; status: string; notes: string };
 type Task = { id: string; title: string; date: string; time: string; category: string; priority: string; done: boolean; notes: string };
 const KEY = "central-estudos-tutor-chat-v1";
 
-export default function TutorChat({ grades, logs, subjects, tasks, initialPrompt = "" }: { grades: Grade[]; logs: StudyLog[]; subjects: Subject[]; tasks: Task[]; initialPrompt?: string }) {
+export default function TutorChat({ grades, logs, subjects, tasks, initialPrompt = "", initialAttachments = [], initialMode = "chat" }: { grades: Grade[]; logs: StudyLog[]; subjects: Subject[]; tasks: Task[]; initialPrompt?: string; initialAttachments?: ImageAttachment[]; initialMode?: "analysis" | "cards" | "chat" }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [ready, setReady] = useState(false);
@@ -28,6 +31,9 @@ export default function TutorChat({ grades, logs, subjects, tasks, initialPrompt
     const prompt = text.trim();
     if (!prompt || sending) return;
     const now = new Date().toISOString();
+    const isPreparedRequest = Boolean(initialPrompt.trim()) && prompt === initialPrompt.trim();
+    const responseMode = isPreparedRequest ? initialMode : (/MODO_ANALISE_COMPLETA/.test(prompt) ? "analysis" : /MODO_GERAR_CARTOES/.test(prompt) ? "cards" : "chat");
+    const requestAttachments = isPreparedRequest ? initialAttachments.filter(item => item.dataUrl) : [];
     const userMessage: Message = { id: crypto.randomUUID?.() ?? String(Date.now()), role: "user", text: prompt, createdAt: now };
     setMessages(current => [...current, userMessage]);
     setText("");
@@ -42,6 +48,8 @@ export default function TutorChat({ grades, logs, subjects, tasks, initialPrompt
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: [...messages, userMessage].slice(-20).map(({ role, text }) => ({ role, content: text })),
+          responseMode,
+          attachments: requestAttachments,
           academicContext: {
             grades: grades.slice(0, 60),
             studyLogs: logs.slice(0, 60),
@@ -61,7 +69,7 @@ export default function TutorChat({ grades, logs, subjects, tasks, initialPrompt
           }
         })
       });
-      const payload = await response.json();
+      const payload = await response.json() as { reply?: string; suggestedCards?: SuggestedCard[]; suggestedErrors?: SuggestedError[]; error?: string };
       if (!response.ok || typeof payload.reply !== "string") throw new Error(payload.error || "Não foi possível obter uma resposta.");
       let visibleReply = payload.reply;
       let plannerChanged = false;
@@ -117,7 +125,7 @@ export default function TutorChat({ grades, logs, subjects, tasks, initialPrompt
           visibleReply = visibleReply.replace(postItMatch[0], "").trim();
         } catch { /* mantém a resposta mesmo se não for possível salvar o post-it */ }
       }
-      setMessages(current => [...current, { id: crypto.randomUUID?.() ?? String(Date.now()), role: "assistant", text: visibleReply, createdAt: new Date().toISOString() }]);
+      setMessages(current => [...current, { id: crypto.randomUUID?.() ?? String(Date.now()), role: "assistant", text: visibleReply, createdAt: new Date().toISOString(), suggestedCards: Array.isArray(payload.suggestedCards) ? payload.suggestedCards : [], suggestedErrors: Array.isArray(payload.suggestedErrors) ? payload.suggestedErrors : [] }]);
       setNotice("Resposta recebida do TutorIA.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Falha de conexão com o TutorIA.";
