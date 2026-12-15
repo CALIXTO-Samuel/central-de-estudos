@@ -493,3 +493,10 @@ A área registra sessões reais por cronômetro ou formulário manual e apresent
 ## Aprendizagem ativa
 
 A área reúne cartões de estudo, revisão espaçada, caderno de erros e preparação de análises completas de atividades e simulados para encaminhar ao chat da TutorIA. Os registros continuam locais e entram no backup geral. A análise efetiva e a geração automática de cartões pela IA dependem de backend seguro configurado; sem conexão, o chat apenas informa que a solicitação foi salva localmente. Especificação: [docs/APRENDIZAGEM-ATIVA.md](docs/APRENDIZAGEM-ATIVA.md).
+
+
+## Aprendizagem ativa — atualização de 15/12/2026
+
+A aba agora permite criar e revisar cartões, acompanhar erros, importar texto e PDFs com conteúdo selecionável, anexar imagens e encaminhar análises completas ou pedidos de geração de cartões à TutorIA. As sugestões estruturadas são apresentadas para conferência e só entram no caderno após confirmação. Os detalhes estão em [docs/APRENDIZAGEM-ATIVA.md](docs/APRENDIZAGEM-ATIVA.md).
+
+A integração de IA exige publicar o Worker descrito em [worker/README.md](worker/README.md), configurar a chave Groq como secret no Cloudflare e cadastrar a variável de Actions NEXT_PUBLIC_ASSISTANT_API_URL no GitHub. Até esses passos e o teste de ponta a ponta, a IA continua desconectada no site. O site é público e não tem login; não envie dados pessoais ou sensíveis.
